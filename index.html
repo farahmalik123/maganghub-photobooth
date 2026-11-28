@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MagangHub RSAB Harapan Kita Jakarta — Multi-Style Photobooth</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts untuk 12 Gaya Desain Tipografi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bangers&family=Caveat:wght@600;700&family=Fredoka:wght@600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              950: '#2A040C',
+              900: '#3D0612',
+              800: '#5C0A1E',
+              700: '#800020',
+              600: '#9E1B3B',
+              100: '#FCE8ED',
+            },
+            cream: {
+              50: '#FDFBF7',
+              100: '#FAF6F0',
+              200: '#F2EAE0',
+              300: '#E5D8C8',
+            },
+            gold: {
+              400: '#E5C158',
+              500: '#D4AF37',
+              600: '#B59224',
+            },
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            hand: ['"Caveat"', 'cursive'],
+            mono: ['"Space Mono"', 'monospace'],
+            display: ['"Syne"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar & Utility Styles */
+    body {
+      background-color: #2a040c;
+      background-image: radial-gradient(circle at 15% 15%, rgba(128, 0, 32, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(212, 175, 55, 0.14) 0%, transparent 45%);
+      color: #faf6f0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #2a040c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #800020;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+
+    .glass-panel {
+      background: rgba(61, 6, 18, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(250, 246, 240, 0.12);
+    }
+
+    .glass-card {
+      background: rgba(42, 4, 12, 0.65);
+      border: 1px solid rgba(250, 246, 240, 0.1);
+    }
+
+    /* Flash Overlay Animation */
+    @keyframes cameraFlash {
+      0% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+    .animate-flash {
+      animation: cameraFlash 0.45s ease-out forwards;
+    }
+
+    /* Preview Canvas Container agar tidak pernah terpotong */
+    .preview-stage {
+      background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-500 selection:text-maroon-950">
+  <!-- Toast / Message Notification (Pengganti alert) -->
+  <div
+    id="toastContainer"
+    class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
+  ></div>
+
+  <!-- Header Utama -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-cream-100/15 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center md:text-left">
+        <div
+          class="w-11 h-11 rounded-2xl bg-gradient-to-br from-maroon-700 to-maroon-950 border border-gold-500/50 flex items-center justify-center shadow-lg shrink-0"
+        >
+          <i data-lucide="aperture" class="w-6 h-6 text-gold-400"></i>
+        </div>
+        <div>
+          <div class="flex items-center justify-center md:justify-start gap-2">
+            <span
+              class="text-[10px] uppercase tracking-[0.2em] font-bold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/30"
+            >
+              Photobooth
+            </span>
+            <span class="text-xs text-cream-200/70 hidden sm:inline">•  a special internship memory </span>
+          </div>
+          <h1 class="font-serif text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-cream-50 mt-0.5">
+            MagangHub RSAB Harapan Kita Jakarta
+          </h1>
+        </div>
+      </div>
+
+      <!-- Step Indicator / Quick Actions -->
+      <div class="flex items-center gap-2">
+        <button
+          onclick="loadDemoPhotos()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream-100/10 hover:bg-cream-100/20 text-cream-100 border border-cream-100/20 transition flex items-center gap-1.5"
+          title="Isi 4 slot dengan foto contoh aesthetic"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i>
+          <span>Gunakan Foto Demo</span>
+        </button>
+        <button
+          onclick="downloadHD()"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-500 text-maroon-950 shadow-lg shadow-gold-500/20 transition flex items-center gap-1.5"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download HD</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- KOLOM KIRI: Kamera, Upload, & Kustomisasi Desain (7 Kolom di Desktop) -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      <!-- PANEL 1: CAMERA CAPTURE & PHOTO SLOTS -->
+      <section class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-cream-50 flex items-center gap-2">
+              <span
+                class="w-6 h-6 rounded-full bg-maroon-700 text-gold-400 text-xs font-bold flex items-center justify-center border border-gold-500/40"
+                >1</span
+              >
+              Ambil atau Unggah 4 Foto
+            </h2>
+            <p class="text-xs text-cream-200/75 mt-0.5">
+              Gunakan webcam langsung dengan timer atau unggah 4 foto terbaikmu dari galeri.
+            </p>
+          </div>
+
+          <!-- Mode Switcher: Kamera vs Upload -->
+          <div class="flex bg-maroon-950/90 p-1 rounded-xl border border-cream-100/10">
+            <button
+              id="tabCameraBtn"
+              onclick="switchCaptureMode('camera')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-cream-50 shadow"
+            >
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Kamera</span>
+            </button>
+            <button
+              id="tabUploadBtn"
+              onclick="switchCaptureMode('upload')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-cream-200/70 hover:text-cream-50"
+            >
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              <span>Upload Galeri</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW: KAMERA WEBCAM -->
+        <div id="cameraSection" class="space-y-4">
+          <div
+            class="relative w-full aspect-[4/3] bg-maroon-950 rounded-2xl overflow-hidden border-2 border-cream-100/15 shadow-inner flex items-center justify-center"
+          >
+            <video
+              id="webcamVideo"
+              autoplay
+              playsinline
+              muted
+              class="w-full h-full object-cover hidden transition-all duration-200"
+            ></video>
+
+            <!-- Placeholder saat kamera belum aktif -->
+            <div id="cameraPlaceholder" class="text-center p-6 max-w-sm">
+              <div
+                class="w-16 h-16 rounded-full bg-maroon-800/80 border border-gold-500/30 flex items-center justify-center mx-auto mb-3"
+              >
+                <i data-lucide="video" class="w-8 h-8 text-gold-400"></i>
+              </div>
+              <h3 class="font-semibold text-cream-50 text-sm sm:text-base">Kamera Belum Aktif</h3>
+              <p class="text-xs text-cream-200/70 mt-1 mb-4">
+                Klik tombol di bawah untuk menyalakan kamera, atau klik "Gunakan Foto Demo" untuk langsung mencoba desain.
+              </p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button
+                  onclick="startCamera()"
+                  class="px-4 py-2.5 rounded-xl bg-maroon-700 hover:bg-maroon-600 text-cream-50 text-xs font-bold border border-cream-100/20 shadow-lg transition flex items-center gap-2"
+                >
+                  <i data-lucide="power" class="w-4 h-4 text-gold-400"></i>
+                  <span>Nyalakan Kamera</span>
+                </button>
+                <button
+                  onclick="loadDemoPhotos()"
+                  class="px-4 py-2.5 rounded-xl bg-cream-100/10 hover:bg-cream-100/20 text-cream-100 text-xs font-semibold transition"
+                >
+                  Coba Foto Demo
+                </button>
+              </div>
+            </div>
+
+            <!-- Countdown Overlay -->
+            <div
+              id="countdownOverlay"
+              class="hidden absolute inset-0 bg-maroon-950/50 backdrop-blur-[2px] flex flex-col items-center justify-center z-20"
+            >
+              <span
+                id="countdownNumber"
+                class="font-display text-7xl sm:text-8xl font-extrabold text-cream-50 drop-shadow-[0_4px_24px_rgba(212,175,55,0.8)]"
+                >3</span
+              >
+              <span id="countdownLabel" class="text-xs uppercase tracking-widest text-gold-400 font-bold mt-2"
+                >Bersiap Pose...</span
+              >
+            </div>
+
+            <!-- Flash Overlay -->
+            <div id="flashOverlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 z-30"></div>
+
+            <!-- Status Slot Target di pojok video -->
+            <div
+              id="activeTargetBadge"
+              class="hidden absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-maroon-950/80 border border-gold-500/40 text-[11px] font-semibold text-gold-400 flex items-center gap-1.5"
+            >
+              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+              <span id="targetSlotText">Target: Foto 1</span>
+            </div>
+          </div>
+
+          <!-- Kontrol Kamera: Filter, Timer, Mirror, Shutter -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <!-- Filter Real-time -->
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] uppercase tracking-wider text-cream-200/70 font-semibold mb-1"
+                >Filter Kamera</label
+              >
+              <select
+                id="cameraFilterSelect"
+                onchange="applyVideoFilter()"
+                class="w-full bg-maroon-950 border border-cream-100/20 rounded-xl px-3 py-2 text-xs text-cream-50 focus:outline-none focus:border-gold-500"
+              >
+                <option value="none">Normal (Natural)</option>
+                <option value="vintage">Vintage Warm (Maroon Glow)</option>
+                <option value="bw">B&W Classic (High Contrast)</option>
+                <option value="soft">Soft Glow (Korean Studio)</option>
+                <option value="retro">Retro Film (35mm Fade)</option>
+              </select>
+            </div>
+
+            <!-- Timer & Mirror -->
+            <div class="sm:col-span-3 flex gap-2">
+              <div class="flex-1">
+                <label class="block text-[11px] uppercase tracking-wider text-cream-200/70 font-semibold mb-1"
+                  >Timer</label
+                >
+                <select
+                  id="timerSelect"
+                  class="w-full bg-maroon-950 border border-cream-100/20 rounded-xl px-2.5 py-2 text-xs text-cream-50 focus:outline-none focus:border-gold-500"
+                >
+                  <option value="3">3 Detik</option>
+                  <option value="5">5 Detik</option>
+                  <option value="0">Langsung</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-cream-200/70 font-semibold mb-1"
+                  >Mirror</label
+                >
+                <button
+                  id="mirrorBtn"
+                  onclick="toggleMirror()"
+                  class="px-3 py-2 rounded-xl bg-maroon-700 border border-gold-500/40 text-cream-50 text-xs font-semibold hover:bg-maroon-600 transition"
+                  title="Balikkan kamera horizontal"
+                >
+                  <i data-lucide="flip-horizontal-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tombol Jepret -->
+            <div class="sm:col-span-4 flex gap-2 pt-0 sm:pt-4">
+              <button
+                id="captureBtn"
+                onclick="triggerCaptureSingle()"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-maroon-700 to-maroon-600 hover:from-maroon-600 hover:to-maroon-500 text-cream-50 font-bold text-xs border border-gold-500/50 shadow-lg transition flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="camera" class="w-4 h-4 text-gold-400"></i>
+                <span>Jepret 1</span>
+              </button>
+              <button
+                id="auto4Btn"
+                onclick="triggerAuto4Session()"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-maroon-950 font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-1.5"
+                title="Ambil 4 foto berurutan otomatis"
+              >
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                <span>Auto 4x</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: UPLOAD GALERI -->
+        <div id="uploadSection" class="hidden space-y-3">
+          <label
+            for="multiFileInput"
+            class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-gold-500/40 hover:border-gold-400 rounded-2xl bg-maroon-950/60 hover:bg-maroon-950/90 cursor-pointer transition p-4 text-center"
+          >
+            <div class="w-12 h-12 rounded-full bg-maroon-800 flex items-center justify-center mb-2">
+              <i data-lucide="upload-cloud" class="w-6 h-6 text-gold-400"></i>
+            </div>
+            <p class="text-sm font-bold text-cream-50">Pilih hingga 4 Foto Sekaligus</p>
+            <p class="text-xs text-cream-200/70 mt-1">
+              Format JPG, PNG, atau WEBP. Kamu juga bisa mengganti foto per kotak di bawah.
+            </p>
+            <input
+              id="multiFileInput"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+              onchange="handleBatchUpload(event)"
+            />
+          </label>
+        </div>
+
+        <!-- 4 SLOT FOTO THUMBNAIL & KONTROL URUTAN -->
+        <div class="mt-5 pt-4 border-t border-cream-100/10">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Slot 4 Foto Terpilih</span>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="shufflePhotos()"
+                class="text-[11px] px-2.5 py-1 rounded-lg bg-cream-100/10 hover:bg-cream-100/20 text-cream-100 flex items-center gap-1 transition"
+              >
+                <i data-lucide="shuffle" class="w-3 h-3"></i>
+                <span>Acak Urutan</span>
+              </button>
+              <button
+                onclick="clearAllPhotos()"
+                class="text-[11px] px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-red-200 border border-red-500/20 flex items-center gap-1 transition"
+              >
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="photoSlotsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Di-render dinamis oleh JS -->
+          </div>
+          <!-- Input file tersembunyi untuk ganti foto satuan -->
+          <input
+            id="singleSlotFileInput"
+            type="file"
+            accept="image/*"
+            class="hidden"
+            onchange="handleSingleSlotUpload(event)"
+          />
+        </div>
+      </section>
+
+      <!-- PANEL 2: PILIHAN STYLE, DUAL STRIP MODE, WARNA & TEKS -->
+      <section class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-cream-50 flex items-center gap-2">
+            <span
+              class="w-6 h-6 rounded-full bg-maroon-700 text-gold-400 text-xs font-bold flex items-center justify-center border border-gold-500/40"
+              >2</span
+            >
+            Kustomisasi Desain Multi-Style Strip
+          </h2>
+          <p class="text-xs text-cream-200/75 mt-0.5">
+            Pilih mode Dual-Strip, tentukan tema desain untuk masing-masing strip, serta ubah warna & tulisan.
+          </p>
+        </div>
+
+        <!-- MODE LAYOUT & STRIP INDEPENDENCE -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-cream-200">Mode Cetak Strip</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                id="modeDualTwinBtn"
+                onclick="setStripMode('dual-twin')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-maroon-700 text-cream-50 border border-gold-500/50 transition"
+              >
+                2 Strip Kembar
+              </button>
+              <button
+                id="modeDualMixBtn"
+                onclick="setStripMode('dual-mix')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-maroon-950/80 text-cream-200/80 hover:text-cream-50 border border-cream-100/15 transition"
+              >
+                2 Strip Berbeda (Mix & Match)
+              </button>
+              <button
+                id="modeSingleBtn"
+                onclick="setStripMode('single')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-maroon-950/80 text-cream-200/80 hover:text-cream-50 border border-cream-100/15 transition"
+              >
+                1 Strip Tunggal
+              </button>
+            </div>
+          </div>
+
+          <!-- Selector Strip Kiri vs Kanan saat Mix & Match aktif -->
+          <div id="mixMatchControls" class="hidden pt-2 border-t border-cream-100/10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-cream-200/80">Edit Desain Untuk:</span>
+                <div class="flex bg-maroon-950 p-1 rounded-xl border border-cream-100/15">
+                  <button
+                    id="editLeftStripBtn"
+                    onclick="setActiveEditedStrip('left')"
+                    class="px-3 py-1 rounded-lg text-xs font-bold bg-gold-500 text-maroon-950 transition"
+                  >
+                    Strip Kiri
+                  </button>
+                  <button
+                    id="editRightStripBtn"
+                    onclick="setActiveEditedStrip('right')"
+                    class="px-3 py-1 rounded-lg text-xs font-bold text-cream-200/80 hover:text-cream-50 transition"
+                  >
+                    Strip Kanan
+                  </button>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs text-cream-100 cursor-pointer select-none">
+                <input
+                  id="alternateRightOrderCheckbox"
+                  type="checkbox"
+                  onchange="toggleRightPhotoOrder()"
+                  class="rounded accent-gold-500 w-4 h-4"
+                />
+                <span>Variasikan urutan foto Strip Kanan (4-3-2-1)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12 PILIHAN STYLE DESIGN -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <label id="styleSelectorLabel" class="text-xs font-bold uppercase tracking-wider text-gold-400">
+              Pilih Gaya Frame (12 Tema Unik)
+            </label>
+            <span id="currentStyleBadge" class="text-xs font-semibold text-cream-200/80">1. Vintage Theatre</span>
+          </div>
+
+          <div id="styleCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[290px] overflow-y-auto pr-1">
+            <!-- Di-render dinamis oleh JS -->
+          </div>
+        </div>
+
+        <!-- KUSTOMISASI WARNA & TEKS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-cream-100/10">
+          <!-- Kolom Warna -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-gold-400">Palet & Warna Strip</label>
+
+            <!-- Preset Warna Cepat -->
+            <div class="flex flex-wrap gap-2" id="colorPresetsContainer">
+              <!-- Preset swatches -->
+            </div>
+
+            <!-- Custom Color Pickers -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="glass-card p-2 rounded-xl">
+                <label class="block text-[10px] text-cream-200/75 mb-1">Latar Luar</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="outerBgColorInput"
+                    type="color"
+                    value="#5C0A1E"
+                    onchange="updateColorCustom('outerBg', this.value)"
+                    class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                  />
+                  <span id="outerBgHex" class="text-[10px] font-mono text-cream-100">#5C0A1E</span>
+                </div>
+              </div>
+
+              <div class="glass-card p-2 rounded-xl">
+                <label class="block text-[10px] text-cream-200/75 mb-1">Kartu Strip</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="cardBgColorInput"
+                    type="color"
+                    value="#FAF6F0"
+                    onchange="updateColorCustom('cardBg', this.value)"
+                    class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                  />
+                  <span id="cardBgHex" class="text-[10px] font-mono text-cream-100">#FAF6F0</span>
+                </div>
+              </div>
+
+              <div class="glass-card p-2 rounded-xl">
+                <label class="block text-[10px] text-cream-200/75 mb-1">Teks & Aksen</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="accentColorInput"
+                    type="color"
+                    value="#5C0A1E"
+                    onchange="updateColorCustom('accent', this.value)"
+                    class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                  />
+                  <span id="accentHex" class="text-[10px] font-mono text-cream-100">#5C0A1E</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Teks Strip -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-gold-400">Teks & Keterangan Strip</label>
+
+            <div>
+              <label class="block text-[11px] text-cream-200/80 mb-0.5">Judul Utama Strip</label>
+              <input
+                id="stripTitleInput"
+                type="text"
+                value="MagangHub Show"
+                oninput="updateTextCustom('title', this.value)"
+                placeholder="Contoh: Theater Show / MagangHub Show"
+                class="w-full bg-maroon-950 border border-cream-100/20 rounded-xl px-3 py-1.5 text-xs text-cream-50 focus:outline-none focus:border-gold-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-cream-200/80 mb-0.5">Sub-Info / Tagline</label>
+                <input
+                  id="stripSubtitleInput"
+                  type="text"
+                  value="SAVE THE BEST MOMENT"
+                  oninput="updateTextCustom('subtitle', this.value)"
+                  class="w-full bg-maroon-950 border border-cream-100/20 rounded-xl px-3 py-1.5 text-xs text-cream-50 focus:outline-none focus:border-gold-500"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] text-cream-200/80 mb-0.5">Kode / Tanggal</label>
+                <input
+                  id="stripDateInput"
+                  type="text"
+                  value="Saturday, 28 Nov • 13.55"
+                  oninput="updateTextCustom('dateText', this.value)"
+                  class="w-full bg-maroon-950 border border-cream-100/20 rounded-xl px-3 py-1.5 text-xs text-cream-50 focus:outline-none focus:border-gold-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-cream-200/80 mb-0.5">Footer Branding</label>
+              <input
+                id="stripFooterInput"
+                type="text"
+                value="MagangHub RSAB Harapan Kita Jakarta"
+                oninput="updateTextCustom('footer', this.value)"
+                class="w-full bg-maroon-950 border border-cream-100/20 rounded-xl px-3 py-1.5 text-xs text-cream-50 focus:outline-none focus:border-gold-500"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- KOLOM KANAN: LIVE PREVIEW TIDAK TERPOTONG & DOWNLOAD HD (5 Kolom di Desktop) -->
+    <div class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-4">
+      <section class="glass-panel rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col">
+        <!-- Header Preview -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-cream-50 flex items-center gap-2">
+              <i data-lucide="eye" class="w-4 h-4 text-gold-400"></i>
+              <span>Live Preview Strip (Full Utuh)</span>
+            </h2>
+            <p class="text-[11px] text-cream-200/70">Skala otomatis agar 100% bagian atas & bawah terlihat utuh</p>
+          </div>
+
+          <!-- Zoom Controls -->
+          <div class="flex items-center gap-1 bg-maroon-950/90 p-1 rounded-xl border border-cream-100/15">
+            <button
+              onclick="adjustPreviewZoom(-0.15)"
+              class="p-1.5 rounded-lg hover:bg-maroon-800 text-cream-100 transition"
+              title="Perkecil Tampilan"
+            >
+              <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+            </button>
+            <span id="zoomLevelLabel" class="text-[11px] font-mono px-1.5 text-gold-400 font-bold">Fit</span>
+            <button
+              onclick="adjustPreviewZoom(0.15)"
+              class="p-1.5 rounded-lg hover:bg-maroon-800 text-cream-100 transition"
+              title="Perbesar Tampilan"
+            >
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+            </button>
+            <button
+              onclick="resetPreviewZoom()"
+              class="px-2 py-1 rounded-lg hover:bg-maroon-800 text-[10px] font-semibold text-cream-200 transition"
+              title="Reset ke Fit Utuh"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage Preview Canvas (Anti-Cropping) -->
+        <div
+          id="previewScrollContainer"
+          class="preview-stage relative w-full rounded-2xl border border-cream-100/15 bg-maroon-950/90 p-4 flex items-center justify-center overflow-auto"
+          style="min-height: 460px; max-height: 70vh;"
+        >
+          <canvas
+            id="photoboothCanvas"
+            class="rounded-lg shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-transform duration-200 origin-center"
+            style="max-width: 100%; max-height: 64vh; width: auto; height: auto; object-fit: contain;"
+          ></canvas>
+        </div>
+
+        <!-- Info Resolusi & Tombol Download HD -->
+        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-center sm:text-left">
+            <span id="resolutionInfo" class="block text-xs font-mono font-bold text-gold-400"
+              >Output HD: 2400 × 3600 px (300 DPI)</span
+            >
+            <span class="text-[11px] text-cream-200/70">Siap cetak & dibagikan ke Instagram Story / Feeds</span>
+          </div>
+
+          <button
+            onclick="downloadHD()"
+            class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 hover:brightness-110 text-maroon-950 font-extrabold text-sm shadow-xl shadow-gold-500/25 transition transform active:scale-95 flex items-center justify-center gap-2"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Download PNG HD</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-cream-100/10 py-4 px-6 text-center text-xs text-cream-200/60">
+    <p>
+      © 2026 <strong class="text-cream-100">MagangHub RSAB Harapan Kita Jakarta</strong> — Farah Salsa Nabila
+    </p>
+  </footer>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    /**
+     * ============================================================================
+     * STATE & KONFIGURASI APLIKASI PHOTOBOOTH
+     * ============================================================================
+     */
+    const STYLES_METADATA = [
+      {
+        id: 'vintage-theatre',
+        name: '1. Vintage Theatre',
+        desc: 'Tiket teater klasik bergerigi & tipografi serif',
+        badge: 'Classic',
+        defaultColors: { outerBg: '#5C0A1E', cardBg: '#FAF6F0', accent: '#5C0A1E' },
+      },
+      {
+        id: 'y2k-pop',
+        name: '2. Y2K Pop',
+        desc: 'Pink-maroon, bintang chrome & grid digital 2000s',
+        badge: 'Trendy',
+        defaultColors: { outerBg: '#800020', cardBg: '#FFD6E7', accent: '#5C0A1E' },
+      },
+      {
+        id: 'korean-four-cut',
+        name: '3. Korean Four Cut',
+        desc: 'Life4Cuts minimalis, clean & barcode stamp',
+        badge: 'Clean',
+        defaultColors: { outerBg: '#3D0612', cardBg: '#FFFFFF', accent: '#5C0A1E' },
+      },
+      {
+        id: 'scrapbook-diary',
+        name: '4. Scrapbook Diary',
+        desc: 'Kertas grid cream, washi tape, doodle & stiker lucu',
+        badge: 'Cute',
+        defaultColors: { outerBg: '#5C0A1E', cardBg: '#FDF6E7', accent: '#800020' },
+      },
+      {
+        id: 'editorial-film',
+        name: '5. Editorial Film',
+        desc: 'Gaya majalah fashion mewah & ruang putih elegan',
+        badge: 'Luxury',
+        defaultColors: { outerBg: '#2A040C', cardBg: '#FAF6F0', accent: '#2A040C' },
+      },
+      {
+        id: 'retro-film',
+        name: '6. Retro Film 35mm',
+        desc: 'Rol film analog negatif, sprocket holes & frame code',
+        badge: 'Analog',
+        defaultColors: { outerBg: '#3D0612', cardBg: '#181414', accent: '#F59E0B' },
+      },
+      {
+        id: 'rock-grunge',
+        name: '7. Rock Grunge Collage',
+        desc: 'Kaset retro, gitar, sobekan kertas merah-hitam edgy',
+        badge: 'Edgy',
+        defaultColors: { outerBg: '#1A0408', cardBg: '#A61C34', accent: '#121212' },
+      },
+      {
+        id: 'comic-pop',
+        name: '8. Comic Pop Zine',
+        desc: 'Panel komik halftone, balon kata & doodle ekspresif',
+        badge: 'Playful',
+        defaultColors: { outerBg: '#5C0A1E', cardBg: '#FFFDF7', accent: '#18181B' },
+      },
+      {
+        id: 'gingham-picnic',
+        name: '9. Gingham Picnic',
+        desc: 'Kotak-kotak merah putih, pita satin & stiker bunga',
+        badge: 'Aesthetic',
+        defaultColors: { outerBg: '#5C0A1E', cardBg: '#B81D3A', accent: '#6B071F' },
+      },
+      {
+        id: 'coquette-ribbon',
+        name: '10. Coquette Ribbon',
+        desc: 'Pita coquette maroon-blush, renda & mutiara cantik',
+        badge: 'Sweet',
+        defaultColors: { outerBg: '#6B0D24', cardBg: '#FFF0F5', accent: '#800020' },
+      },
+      {
+        id: 'retro-gameboy',
+        name: '11. Kawaii Gameboy',
+        desc: 'Konsol piksel retro, nyawa hati HP & tombol arcade',
+        badge: 'Pixel',
+        defaultColors: { outerBg: '#3D0612', cardBg: '#F4D8E4', accent: '#5C0A1E' },
+      },
+      {
+        id: 'groovy-checker',
+        name: '12. Groovy 70s Checker',
+        desc: 'Papan catur retro, bunga daisy & stiker smiley lucu',
+        badge: 'Groovy',
+        defaultColors: { outerBg: '#4A0716', cardBg: '#FCE8ED', accent: '#800020' },
+      },
+    ];
+
+    const COLOR_PRESETS = [
+      { name: 'Royal Maroon', outerBg: '#5C0A1E', cardBg: '#FAF6F0', accent: '#5C0A1E' },
+      { name: 'Royal Blue', outerBg: '#1E3A8A', cardBg: '#F0F7FF', accent: '#1E3A8A' },
+      { name: 'Baby Blue', outerBg: '#2563EB', cardBg: '#DBEAFE', accent: '#1E40AF' },
+      { name: 'Midnight Navy', outerBg: '#0F172A', cardBg: '#F8FAFC', accent: '#1D4ED8' },
+      { name: 'Sky Picnic', outerBg: '#1D4ED8', cardBg: '#3B82F6', accent: '#1E3A8A' },
+      { name: 'Y2K Pink', outerBg: '#9E1B3B', cardBg: '#FFD1E3', accent: '#4A0415' },
+      { name: 'Grunge Red', outerBg: '#1A0408', cardBg: '#A61C34', accent: '#121212' },
+      { name: 'Coquette Blush', outerBg: '#6B0D24', cardBg: '#FFF0F5', accent: '#800020' },
+    ];
+
+    const state = {
+      photos: [null, null, null, null], // Array berisi HTMLImageElement atau null
+      activeSlotTarget: 0, // Slot index (0..3) yang akan diisi berikutnya
+      singleReplaceIndex: 0,
+      stream: null,
+      isMirrored: true,
+      cameraFilter: 'none',
+      isCapturingSequence: false,
+
+      // Konfigurasi Strip
+      stripMode: 'dual-twin', // 'dual-twin' | 'dual-mix' | 'single'
+      activeEditedStrip: 'left', // 'left' | 'right' (saat dual-mix)
+      alternateRightOrder: false,
+
+      leftConfig: {
+        style: 'vintage-theatre',
+        outerBg: '#5C0A1E',
+        cardBg: '#FAF6F0',
+        accent: '#5C0A1E',
+      },
+      rightConfig: {
+        style: 'korean-four-cut',
+        outerBg: '#5C0A1E',
+        cardBg: '#FFFFFF',
+        accent: '#5C0A1E',
+      },
+
+      texts: {
+        title: 'MagangHub Show',
+        subtitle: 'SAVE THE BEST MOMENT',
+        dateText: 'Saturday, 28 Nov • 13.55',
+        footer: 'MagangHub RSAB Harapan Kita Jakarta',
+        row: 'B2',
+        show: '02',
+      },
+
+      zoomLevel: 1, // 1 = Fit mode
+    };
+
+    /**
+     * ============================================================================
+     * INISIALISASI UI & EVENT LISTENERS
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderStyleCards();
+      renderColorPresets();
+      renderPhotoSlots();
+      syncCustomizerInputs();
+
+      // Pastikan font Google sudah siap sebelum render perdana
+      document.fonts.ready.then(() => {
+        renderPhotoboothCanvas();
+      });
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'success'
+          ? 'bg-maroon-900 border-gold-500 text-cream-50'
+          : type === 'error'
+          ? 'bg-red-950 border-red-400 text-red-100'
+          : 'bg-maroon-900 border-cream-100/30 text-cream-50';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium flex items-center gap-2.5 transition-all duration-300 ${colors}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-gold-400 shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    /**
+     * ============================================================================
+     * MODUL KAMERA WEBCAM & FOTO DEMO / UPLOAD
+     * ============================================================================
+     */
+    function switchCaptureMode(mode) {
+      const camSec = document.getElementById('cameraSection');
+      const upSec = document.getElementById('uploadSection');
+      const tabCam = document.getElementById('tabCameraBtn');
+      const tabUp = document.getElementById('tabUploadBtn');
+
+      if (mode === 'camera') {
+        camSec.classList.remove('hidden');
+        upSec.classList.add('hidden');
+        tabCam.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-cream-50 shadow';
+        tabUp.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-cream-200/70 hover:text-cream-50';
+      } else {
+        camSec.classList.add('hidden');
+        upSec.classList.remove('hidden');
+        tabUp.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-cream-50 shadow';
+        tabCam.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-cream-200/70 hover:text-cream-50';
+      }
+    }
+
+    async function startCamera() {
+      try {
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: 'user' },
+          audio: false,
+        });
+        state.stream = stream;
+        const video = document.getElementById('webcamVideo');
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        document.getElementById('cameraPlaceholder').classList.add('hidden');
+        document.getElementById('activeTargetBadge').classList.remove('hidden');
+        applyVideoFilter();
+        updateMirrorTransform();
+        showToast('Kamera berhasil diaktifkan! Siap berpose.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Tidak dapat mengakses kamera. Pastikan izin kamera aktif atau gunakan Upload / Foto Demo.', 'error');
+      }
+    }
+
+    function toggleMirror() {
+      state.isMirrored = !state.isMirrored;
+      updateMirrorTransform();
+    }
+
+    function updateMirrorTransform() {
+      const video = document.getElementById('webcamVideo');
+      video.style.transform = state.isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+    }
+
+    function getFilterCSS(filterKey) {
+      switch (filterKey) {
+        case 'vintage':
+          return 'sepia(0.28) contrast(1.08) saturate(1.15) brightness(0.98)';
+        case 'bw':
+          return 'grayscale(1) contrast(1.22) brightness(1.02)';
+        case 'soft':
+          return 'brightness(1.07) contrast(0.94) saturate(1.08)';
+        case 'retro':
+          return 'sepia(0.35) hue-rotate(-10deg) contrast(1.12) brightness(0.95)';
+        default:
+          return 'none';
+      }
+    }
+
+    function applyVideoFilter() {
+      const select = document.getElementById('cameraFilterSelect');
+      state.cameraFilter = select.value;
+      const video = document.getElementById('webcamVideo');
+      video.style.filter = getFilterCSS(state.cameraFilter);
+    }
+
+    function runCountdown(seconds, labelText) {
+      return new Promise((resolve) => {
+        if (seconds <= 0) {
+          resolve();
+          return;
+        }
+        const overlay = document.getElementById('countdownOverlay');
+        const numEl = document.getElementById('countdownNumber');
+        const lblEl = document.getElementById('countdownLabel');
+        overlay.classList.remove('hidden');
+        lblEl.textContent = labelText;
+
+        let remaining = seconds;
+        numEl.textContent = remaining;
+
+        const interval = setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            numEl.textContent = remaining;
+          } else {
+            clearInterval(interval);
+            overlay.classList.add('hidden');
+            resolve();
+          }
+        }, 1000);
+      });
+    }
+
+    function triggerFlashEffect() {
+      const flash = document.getElementById('flashOverlay');
+      flash.classList.remove('animate-flash');
+      void flash.offsetWidth; // trigger reflow
+      flash.classList.add('animate-flash');
+    }
+
+    function captureFrameFromVideo(slotIndex) {
+      const video = document.getElementById('webcamVideo');
+      if (!state.stream || video.readyState < 2) {
+        showToast('Nyalakan kamera terlebih dahulu sebelum memotret!', 'error');
+        return false;
+      }
+
+      triggerFlashEffect();
+
+      const tempCanvas = document.createElement('canvas');
+      const vw = video.videoWidth || 1280;
+      const vh = video.videoHeight || 960;
+      tempCanvas.width = vw;
+      tempCanvas.height = vh;
+      const tCtx = tempCanvas.getContext('2d');
+
+      tCtx.save();
+      tCtx.filter = getFilterCSS(state.cameraFilter);
+      if (state.isMirrored) {
+        tCtx.translate(vw, 0);
+        tCtx.scale(-1, 1);
+      }
+      tCtx.drawImage(video, 0, 0, vw, vh);
+      tCtx.restore();
+
+      const img = new Image();
+      img.onload = () => {
+        state.photos[slotIndex] = img;
+        // Pindah target otomatis ke slot kosong berikutnya
+        const nextEmpty = state.photos.findIndex((p) => p === null);
+        state.activeSlotTarget = nextEmpty !== -1 ? nextEmpty : (slotIndex + 1) % 4;
+        renderPhotoSlots();
+        renderPhotoboothCanvas();
+      };
+      img.src = tempCanvas.toDataURL('image/png');
+      return true;
+    }
+
+    async function triggerCaptureSingle() {
+      if (state.isCapturingSequence) return;
+      if (!state.stream) {
+        await startCamera();
+        if (!state.stream) return;
+      }
+      state.isCapturingSequence = true;
+      const sec = parseInt(document.getElementById('timerSelect').value, 10);
+      const target = state.activeSlotTarget;
+      await runCountdown(sec, `Foto ${target + 1} dari 4`);
+      captureFrameFromVideo(target);
+      state.isCapturingSequence = false;
+    }
+
+    async function triggerAuto4Session() {
+      if (state.isCapturingSequence) return;
+      if (!state.stream) {
+        await startCamera();
+        if (!state.stream) return;
+      }
+      state.isCapturingSequence = true;
+      const sec = Math.max(2, parseInt(document.getElementById('timerSelect').value, 10) || 3);
+
+      for (let i = 0; i < 4; i++) {
+        state.activeSlotTarget = i;
+        renderPhotoSlots();
+        await runCountdown(sec, `Pose ${i + 1} / 4 — Senyum!`);
+        captureFrameFromVideo(i);
+        if (i < 3) {
+          await new Promise((r) => setTimeout(r, 650));
+        }
+      }
+      state.isCapturingSequence = false;
+      showToast('Keempat foto selesai diambil! Silakan pilih gaya strip.', 'success');
+    }
+
+    /**
+     * Membuat 4 foto demo ilustratif bergaya studio tirai maroon klasik langsung lewat Canvas
+     * (Bebas CORS dan langsung bisa di-download HD)
+     */
+    function loadDemoPhotos() {
+      const poses = [
+        { title: 'POSE 01', sub: 'MagangHub RSAB', emoji: '✌️✨', hue: '#6D0D24' },
+        { title: 'POSE 02', sub: 'Harapan Kita', emoji: '🫶📸', hue: '#58091C' },
+        { title: 'POSE 03', sub: 'Jakarta 2026', emoji: '🥂🌟', hue: '#7A102A' },
+        { title: 'POSE 04', sub: 'Best Team!', emoji: '💖🎬', hue: '#4B0717' },
+      ];
+
+      let loadedCount = 0;
+      poses.forEach((pose, idx) => {
+        const c = document.createElement('canvas');
+        c.width = 800;
+        c.height = 600;
+        const ctx = c.getContext('2d');
+
+        // Tirai merah teater (Curtain pleats)
+        const grad = ctx.createLinearGradient(0, 0, 800, 0);
+        for (let i = 0; i <= 16; i++) {
+          grad.addColorStop(i / 16, i % 2 === 0 ? '#3A0410' : pose.hue);
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 800, 600);
+
+        // Vignette studio spotlight
+        const rad = ctx.createRadialGradient(400, 280, 60, 400, 300, 450);
+        rad.addColorStop(0, 'rgba(255, 235, 210, 0.25)');
+        rad.addColorStop(1, 'rgba(15, 2, 5, 0.72)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, 800, 600);
+
+        // Siluet dua orang berpose aesthetic di studio
+        ctx.fillStyle = '#190B0E';
+        // Orang kiri
+        ctx.beginPath();
+        ctx.arc(315, 245, 58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(225, 315, 180, 285, [70, 70, 0, 0]);
+        ctx.fill();
+
+        // Orang kanan
+        ctx.beginPath();
+        ctx.arc(485, 235, 62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(390, 310, 195, 290, [75, 75, 0, 0]);
+        ctx.fill();
+
+        // Highlight rim light emas hangat
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(315, 245, 58, Math.PI * 0.8, Math.PI * 1.7);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(485, 235, 62, Math.PI * 1.3, Math.PI * 2.2);
+        ctx.stroke();
+
+        // Badge pose aesthetic
+        ctx.font = 'bold 46px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pose.emoji, 400, 130);
+
+        ctx.fillStyle = 'rgba(250, 246, 240, 0.9)';
+        ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`${pose.title} — ${pose.sub}`, 400, 540);
+
+        const img = new Image();
+        img.onload = () => {
+          state.photos[idx] = img;
+          loadedCount++;
+          if (loadedCount === 4) {
+            renderPhotoSlots();
+            renderPhotoboothCanvas();
+            showToast('4 Foto Demo berhasil dimuat! Coba ganti-ganti gaya desain strip.', 'success');
+          }
+        };
+        img.src = c.toDataURL('image/png');
+      });
+    }
+
+    function handleBatchUpload(event) {
+      const files = Array.from(event.target.files || []).slice(0, 4);
+      if (!files.length) return;
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            state.photos[idx] = img;
+            renderPhotoSlots();
+            renderPhotoboothCanvas();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      showToast(`${files.length} foto berhasil diunggah ke slot!`, 'success');
+      event.target.value = '';
+    }
+
+    function openSingleSlotUpload(slotIndex) {
+      state.singleReplaceIndex = slotIndex;
+      document.getElementById('singleSlotFileInput').click();
+    }
+
+    function handleSingleSlotUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          state.photos[state.singleReplaceIndex] = img;
+          renderPhotoSlots();
+          renderPhotoboothCanvas();
+          showToast(`Foto pada Slot ${state.singleReplaceIndex + 1} diperbarui.`, 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function selectSlotTarget(idx) {
+      state.activeSlotTarget = idx;
+      document.getElementById('targetSlotText').textContent = `Target: Foto ${idx + 1}`;
+      renderPhotoSlots();
+    }
+
+    function swapWithNext(idx) {
+      const next = (idx + 1) % 4;
+      const temp = state.photos[idx];
+      state.photos[idx] = state.photos[next];
+      state.photos[next] = temp;
+      renderPhotoSlots();
+      renderPhotoboothCanvas();
+    }
+
+    function shufflePhotos() {
+      for (let i = state.photos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.photos[i], state.photos[j]] = [state.photos[j], state.photos[i]];
+      }
+      renderPhotoSlots();
+      renderPhotoboothCanvas();
+      showToast('Urutan foto diacak!', 'info');
+    }
+
+    function clearAllPhotos() {
+      state.photos = [null, null, null, null];
+      state.activeSlotTarget = 0;
+      renderPhotoSlots();
+      renderPhotoboothCanvas();
+      showToast('Semua slot foto dikosongkan.', 'info');
+    }
+
+    function renderPhotoSlots() {
+      const grid = document.getElementById('photoSlotsGrid');
+      document.getElementById('targetSlotText').textContent = `Target: Foto ${state.activeSlotTarget + 1}`;
+
+      grid.innerHTML = state.photos
+        .map((photo, idx) => {
+          const isTarget = state.activeSlotTarget === idx;
+          const borderClass = isTarget
+            ? 'border-gold-400 ring-2 ring-gold-500/40'
+            : 'border-cream-100/15 hover:border-cream-100/40';
+
+          return `
+            <div onclick="selectSlotTarget(${idx})"
+              class="relative aspect-[4/3] rounded-xl bg-maroon-950/90 border ${borderClass} overflow-hidden cursor-pointer group transition">
+              ${
+                photo
+                  ? `<img src="${photo.src}" alt="Slot ${idx + 1}" class="w-full h-full object-cover" />`
+                  : `<div class="w-full h-full flex flex-col items-center justify-center text-cream-200/40 p-2 text-center">
+                      <span class="text-xs font-bold">Foto ${idx + 1}</span>
+                      <span class="text-[10px]">Kosong</span>
+                    </div>`
+              }
+              <div class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-maroon-950/85 text-[10px] font-bold text-gold-400 border border-gold-500/30">
+                #${idx + 1}
+              </div>
+
+              <!-- Quick Slot Actions -->
+              <div class="absolute bottom-1.5 right-1.5 flex gap-1 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button onclick="event.stopPropagation(); openSingleSlotUpload(${idx})"
+                  class="p-1.5 rounded-lg bg-maroon-900/90 hover:bg-maroon-700 text-cream-50 border border-cream-100/20"
+                  title="Ganti foto dari galeri">
+                  <i data-lucide="image" class="w-3 h-3"></i>
+                </button>
+                <button onclick="event.stopPropagation(); swapWithNext(${idx})"
+                  class="p-1.5 rounded-lg bg-maroon-900/90 hover:bg-maroon-700 text-cream-50 border border-cream-100/20"
+                  title="Tukar dengan slot berikutnya">
+                  <i data-lucide="arrow-left-right" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    /**
+     * ============================================================================
+     * MODUL KUSTOMISASI STYLE, DUAL-STRIP & WARNA
+     * ============================================================================
+     */
+    function getActiveConfig() {
+      if (state.stripMode === 'dual-mix' && state.activeEditedStrip === 'right') {
+        return state.rightConfig;
+      }
+      return state.leftConfig;
+    }
+
+    function setStripMode(mode) {
+      state.stripMode = mode;
+
+      const btns = {
+        'dual-twin': document.getElementById('modeDualTwinBtn'),
+        'dual-mix': document.getElementById('modeDualMixBtn'),
+        single: document.getElementById('modeSingleBtn'),
+      };
+
+      Object.entries(btns).forEach(([key, el]) => {
+        if (key === mode) {
+          el.className =
+            'px-3 py-1.5 rounded-xl text-xs font-bold bg-maroon-700 text-cream-50 border border-gold-500/50 transition';
+        } else {
+          el.className =
+            'px-3 py-1.5 rounded-xl text-xs font-bold bg-maroon-950/80 text-cream-200/80 hover:text-cream-50 border border-cream-100/15 transition';
+        }
+      });
+
+      const mixControls = document.getElementById('mixMatchControls');
+      if (mode === 'dual-mix') {
+        mixControls.classList.remove('hidden');
+      } else {
+        mixControls.classList.add('hidden');
+        state.activeEditedStrip = 'left';
+      }
+
+      syncCustomizerInputs();
+      renderStyleCards();
+      renderPhotoboothCanvas();
+    }
+
+    function setActiveEditedStrip(side) {
+      state.activeEditedStrip = side;
+      const leftBtn = document.getElementById('editLeftStripBtn');
+      const rightBtn = document.getElementById('editRightStripBtn');
+
+      if (side === 'left') {
+        leftBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-gold-500 text-maroon-950 transition';
+        rightBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-cream-200/80 hover:text-cream-50 transition';
+      } else {
+        rightBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-gold-500 text-maroon-950 transition';
+        leftBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-cream-200/80 hover:text-cream-50 transition';
+      }
+
+      syncCustomizerInputs();
+      renderStyleCards();
+    }
+
+    function toggleRightPhotoOrder() {
+      state.alternateRightOrder = document.getElementById('alternateRightOrderCheckbox').checked;
+      renderPhotoboothCanvas();
+    }
+
+    function selectStyle(styleId) {
+      const styleMeta = STYLES_METADATA.find((s) => s.id === styleId);
+      const targetCfg = getActiveConfig();
+      targetCfg.style = styleId;
+
+      if (styleMeta && styleMeta.defaultColors) {
+        targetCfg.outerBg = styleMeta.defaultColors.outerBg;
+        targetCfg.cardBg = styleMeta.defaultColors.cardBg;
+        targetCfg.accent = styleMeta.defaultColors.accent;
+      }
+
+      if (state.stripMode === 'dual-twin') {
+        state.rightConfig = { ...state.leftConfig };
+      }
+
+      syncCustomizerInputs();
+      renderStyleCards();
+      renderPhotoboothCanvas();
+    }
+
+    function updateColorCustom(field, value) {
+      const targetCfg = getActiveConfig();
+      targetCfg[field] = value;
+
+      if (state.stripMode === 'dual-twin') {
+        state.rightConfig = { ...state.leftConfig };
+      }
+
+      syncCustomizerInputs();
+      renderPhotoboothCanvas();
+    }
+
+    function applyColorPreset(preset) {
+      const targetCfg = getActiveConfig();
+      targetCfg.outerBg = preset.outerBg;
+      targetCfg.cardBg = preset.cardBg;
+      targetCfg.accent = preset.accent;
+
+      if (state.stripMode === 'dual-twin') {
+        state.rightConfig = { ...state.leftConfig };
+      }
+
+      syncCustomizerInputs();
+      renderPhotoboothCanvas();
+    }
+
+    function updateTextCustom(field, value) {
+      state.texts[field] = value;
+      renderPhotoboothCanvas();
+    }
+
+    function syncCustomizerInputs() {
+      const cfg = getActiveConfig();
+      const styleMeta = STYLES_METADATA.find((s) => s.id === cfg.style);
+
+      const targetLabel =
+        state.stripMode === 'dual-mix'
+          ? `Pilih Gaya (${state.activeEditedStrip === 'left' ? 'Strip Kiri' : 'Strip Kanan'})`
+          : 'Pilih Gaya Frame (12 Tema Unik)';
+
+      document.getElementById('styleSelectorLabel').textContent = targetLabel;
+      document.getElementById('currentStyleBadge').textContent = styleMeta ? styleMeta.name : '';
+
+      document.getElementById('outerBgColorInput').value = cfg.outerBg;
+      document.getElementById('outerBgHex').textContent = cfg.outerBg.toUpperCase();
+
+      document.getElementById('cardBgColorInput').value = cfg.cardBg;
+      document.getElementById('cardBgHex').textContent = cfg.cardBg.toUpperCase();
+
+      document.getElementById('accentColorInput').value = cfg.accent;
+      document.getElementById('accentHex').textContent = cfg.accent.toUpperCase();
+    }
+
+    function renderStyleCards() {
+      const grid = document.getElementById('styleCardsGrid');
+      const activeCfg = getActiveConfig();
+
+      grid.innerHTML = STYLES_METADATA.map((s) => {
+        const isSelected = activeCfg.style === s.id;
+        return `
+          <button onclick="selectStyle('${s.id}')"
+            class="text-left p-3 rounded-2xl border transition flex flex-col justify-between ${
+              isSelected
+                ? 'bg-maroon-700/90 border-gold-400 shadow-lg shadow-maroon-950/60'
+                : 'bg-maroon-950/70 border-cream-100/12 hover:border-cream-100/35'
+            }">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-xs font-extrabold text-cream-50">${s.name}</span>
+              <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400">
+                ${s.badge}
+              </span>
+            </div>
+            <p class="text-[11px] text-cream-200/75 leading-snug">${s.desc}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderColorPresets() {
+      const container = document.getElementById('colorPresetsContainer');
+      container.innerHTML = COLOR_PRESETS.map(
+        (p, i) => `
+        <button onclick='applyColorPreset(${JSON.stringify(p)})'
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-maroon-950/80 hover:bg-maroon-900 border border-cream-100/15 text-[11px] text-cream-100 transition"
+          title="${p.name}">
+          <span class="w-3.5 h-3.5 rounded-full border border-white/30" style="background:${p.outerBg}"></span>
+          <span class="w-3.5 h-3.5 rounded-full border border-black/20 -ml-2" style="background:${p.cardBg}"></span>
+          <span>${p.name}</span>
+        </button>
+      `
+      ).join('');
+    }
+
+    /**
+     * ============================================================================
+     * KONTROL PREVIEW ZOOM (TIDAK TERPOTONG) & DOWNLOAD HD
+     * ============================================================================
+     */
+    function adjustPreviewZoom(delta) {
+      const canvas = document.getElementById('photoboothCanvas');
+      state.zoomLevel = Math.min(2.2, Math.max(0.6, +(state.zoomLevel + delta).toFixed(2)));
+      if (state.zoomLevel === 1) {
+        resetPreviewZoom();
+      } else {
+        canvas.style.maxHeight = 'none';
+        canvas.style.maxWidth = 'none';
+        canvas.style.width = `${Math.round(380 * state.zoomLevel)}px`;
+        document.getElementById('zoomLevelLabel').textContent = `${Math.round(state.zoomLevel * 100)}%`;
+      }
+    }
+
+    function resetPreviewZoom() {
+      const canvas = document.getElementById('photoboothCanvas');
+      state.zoomLevel = 1;
+      canvas.style.maxWidth = '100%';
+      canvas.style.maxHeight = '64vh';
+      canvas.style.width = 'auto';
+      canvas.style.height = 'auto';
+      document.getElementById('zoomLevelLabel').textContent = 'Fit';
+    }
+
+    function downloadHD() {
+      const canvas = document.getElementById('photoboothCanvas');
+      // Pastikan kanvas ter-render ulang di resolusi HD penuh
+      renderPhotoboothCanvas();
+
+      try {
+        const dataURL = canvas.toDataURL('image/png', 1.0);
+        const link = document.createElement('a');
+        const timestamp = new Date().toISOString().slice(0, 10);
+        link.download = `MagangHub-RSAB-Photobooth-${state.leftConfig.style}-${timestamp}.png`;
+        link.href = dataURL;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Berhasil mengunduh foto strip resolusi HD!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Terjadi kesalahan saat mengekspor gambar HD.', 'error');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * ENGINE RENDERING HTML5 CANVAS BERESOLUSI TINGGI (HD 300 DPI)
+     * ============================================================================
+     */
+    function renderPhotoboothCanvas() {
+      const canvas = document.getElementById('photoboothCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const isSingle = state.stripMode === 'single';
+      // Dimensi HD presisi:
+      // Single Strip: 1200 x 3600 px | Dual Strip: 2400 x 3600 px
+      const stripW = 1200;
+      const stripH = 3600;
+      canvas.width = isSingle ? stripW : stripW * 2;
+      canvas.height = stripH;
+
+      document.getElementById('resolutionInfo').textContent = `Output HD: ${canvas.width} × ${canvas.height} px (300 DPI)`;
+
+      // Latar belakang luar utama
+      ctx.fillStyle = state.leftConfig.outerBg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Siapkan daftar foto untuk strip kiri & kanan
+      const leftPhotos = [...state.photos];
+      const rightPhotos =
+        state.stripMode === 'dual-mix' && state.alternateRightOrder
+          ? [state.photos[3], state.photos[2], state.photos[1], state.photos[0]]
+          : [...state.photos];
+
+      // Render Strip Kiri (atau Tunggal)
+      renderSingleStripToContext(ctx, 0, 0, stripW, stripH, state.leftConfig, leftPhotos, 0);
+
+      // Render Strip Kanan jika Dual Mode
+      if (!isSingle) {
+        const rightCfg = state.stripMode === 'dual-mix' ? state.rightConfig : state.leftConfig;
+        renderSingleStripToContext(ctx, stripW, 0, stripW, stripH, rightCfg, rightPhotos, 1);
+      }
+    }
+
+    /**
+     * Helper menggambar foto dengan object-fit: cover tanpa distorsi
+     */
+    function drawImageCover(ctx, img, x, y, w, h, slotNumber) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      if (img) {
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let drawW, drawH, offsetX, offsetY;
+
+        if (imgRatio > boxRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+          offsetX = x - (drawW - w) / 2;
+          offsetY = y;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+          offsetX = x;
+          offsetY = y - (drawH - h) / 2;
+        }
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      } else {
+        // Placeholder elegan jika slot belum diisi foto
+        ctx.fillStyle = '#2A040C';
+        ctx.fillRect(x, y, w, h);
+
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x + 18, y + 18, w - 36, h - 36);
+
+        ctx.fillStyle = '#FAF6F0';
+        ctx.font = 'bold 42px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`FOTO ${slotNumber}`, x + w / 2, y + h / 2 - 22);
+
+        ctx.fillStyle = '#D4AF37';
+        ctx.font = '26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Ambil Kamera / Klik Foto Demo', x + w / 2, y + h / 2 + 28);
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Helper membungkus teks panjang otomatis agar tidak keluar margin
+     */
+    function drawFittedText(ctx, text, x, y, maxWidth, fontStr) {
+      ctx.font = fontStr;
+      let currentSize = parseInt(fontStr.match(/(\d+)px/)[1], 10);
+      while (ctx.measureText(text).width > maxWidth && currentSize > 20) {
+        currentSize -= 2;
+        ctx.font = fontStr.replace(/\d+px/, `${currentSize}px`);
+      }
+      ctx.fillText(text, x, y);
+    }
+
+    /**
+     * Dispatcher untuk menggambar 1 strip berdasarkan style yang dipilih
+     */
+    function renderSingleStripToContext(ctx, ox, oy, w, h, cfg, photos, stripIndex) {
+      ctx.save();
+      ctx.translate(ox, oy);
+
+      // Isi background outer strip individual (berguna jika Mix & Match beda warna latar)
+      ctx.fillStyle = cfg.outerBg;
+      ctx.fillRect(0, 0, w, h);
+
+      switch (cfg.style) {
+        case 'vintage-theatre':
+          drawVintageTheatreStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'y2k-pop':
+          drawY2KPopStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'korean-four-cut':
+          drawKoreanFourCutStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'scrapbook-diary':
+          drawScrapbookDiaryStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'editorial-film':
+          drawEditorialFilmStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'retro-film':
+          drawRetroFilmStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'rock-grunge':
+          drawRockGrungeStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'comic-pop':
+          drawComicPopZineStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'gingham-picnic':
+          drawGinghamPicnicStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'coquette-ribbon':
+          drawCoquetteRibbonStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'retro-gameboy':
+          drawRetroGameboyStrip(ctx, w, h, cfg, photos);
+          break;
+        case 'groovy-checker':
+          drawGroovyCheckerStrip(ctx, w, h, cfg, photos);
+          break;
+        default:
+          drawVintageTheatreStrip(ctx, w, h, cfg, photos);
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * 1. STYLE: VINTAGE THEATRE (Sesuai Referensi Tiket Teater Maroon & Cream)
+     * ============================================================================
+     */
+    function drawVintageTheatreStrip(ctx, w, h, cfg, photos) {
+      const marginX = 95;
+      const marginY = 85;
+      const cardX = marginX;
+      const cardY = marginY;
+      const cardW = w - marginX * 2;
+      const cardH = h - marginY * 2;
+
+      // 1. Kartu Dasar Cream/Ivory
+      ctx.fillStyle = cfg.cardBg;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      // 2. Lubang Perforasi Tiket Bergerigi (Scalloped Ticket Edges) di sisi kiri & kanan
+      ctx.fillStyle = cfg.outerBg;
+      const notchRadius = 21;
+      const notchStep = 68;
+      for (let y = cardY + 90; y <= cardY + cardH - 90; y += notchStep) {
+        // Lubang kiri
+        ctx.beginPath();
+        ctx.arc(cardX, y, notchRadius, 0, Math.PI * 2);
+        ctx.fill();
+        // Lubang kanan
+        ctx.beginPath();
+        ctx.arc(cardX + cardW, y, notchRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Potongan sudut tiket (Inverted Corner Notches)
+      const cornerR = 48;
+      [
+        [cardX, cardY],
+        [cardX + cardW, cardY],
+        [cardX, cardY + cardH],
+        [cardX + cardW, cardY + cardH],
+      ].forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, cornerR, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3. Bingkai Garis Ganda dengan Sudut Melengkung ke Dalam
+      const inset = 46;
+      const bx = cardX + inset;
+      const by = cardY + inset;
+      const bw = cardW - inset * 2;
+      const bh = cardH - inset * 2;
+      const rIn = 34;
+
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(bx + rIn, by);
+      ctx.lineTo(bx + bw - rIn, by);
+      ctx.arc(bx + bw, by, rIn, Math.PI, Math.PI * 0.5, true);
+      ctx.lineTo(bx + bw, by + bh - rIn);
+      ctx.arc(bx + bw, by + bh, rIn, Math.PI * 1.5, Math.PI, true);
+      ctx.lineTo(bx + rIn, by + bh);
+      ctx.arc(bx, by + bh, rIn, 0, Math.PI * 1.5, true);
+      ctx.lineTo(bx, by + rIn);
+      ctx.arc(bx, by, rIn, Math.PI * 0.5, 0, true);
+      ctx.closePath();
+      ctx.stroke();
+
+      // 4. Tiga Bintang Klasik di Atas Judul
+      ctx.fillStyle = cfg.accent;
+      drawStar(ctx, w / 2, by + 58, 5, 22, 9);
+      drawStar(ctx, w / 2 - 48, by + 68, 5, 13, 5);
+      drawStar(ctx, w / 2 + 48, by + 68, 5, 13, 5);
+
+      // 5. Judul Utama Script/Serif Klasik ("MagangHub Show" / "Theater Show")
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      drawFittedText(ctx, state.texts.title || 'MagangHub Show', w / 2, by + 145, bw - 80, 'italic 700 105px "Great Vibes", "Playfair Display", serif');
+
+      // 6. Tabel Metadata Tiket: Row | Show | Date & Time
+      const tableY = by + 225;
+      const tableH = 175;
+      const col1W = bw * 0.23;
+      const col2W = bw * 0.23;
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = cfg.accent;
+      ctx.strokeRect(bx, tableY, bw, tableH);
+
+      // Garis vertikal pembagi kolom
+      ctx.beginPath();
+      ctx.moveTo(bx + col1W, tableY);
+      ctx.lineTo(bx + col1W, tableY + tableH);
+      ctx.moveTo(bx + col1W + col2W, tableY);
+      ctx.lineTo(bx + col1W + col2W, tableY + tableH);
+      ctx.stroke();
+
+      // Garis horizontal pembagi tanggal & jam pada kolom kanan
+      const rightColX = bx + col1W + col2W;
+      const rightColW = bw - col1W - col2W;
+      ctx.beginPath();
+      ctx.moveTo(rightColX, tableY + tableH * 0.52);
+      ctx.lineTo(bx + bw, tableY + tableH * 0.52);
+      ctx.stroke();
+
+      // Isi Kolom Row
+      ctx.font = '600 32px "Playfair Display", serif';
+      ctx.fillText('Row', bx + col1W / 2, tableY + 42);
+      ctx.font = '800 74px "Playfair Display", serif';
+      ctx.fillText(state.texts.row, bx + col1W / 2, tableY + 115);
+
+      // Isi Kolom Show
+      ctx.font = '600 32px "Playfair Display", serif';
+      ctx.fillText('Show', bx + col1W + col2W / 2, tableY + 42);
+      ctx.font = '800 74px "Playfair Display", serif';
+      ctx.fillText(state.texts.show, bx + col1W + col2W / 2, tableY + 115);
+
+      // Isi Kolom Tanggal & Jam
+      const parts = state.texts.dateText.split('•');
+      const dateTop = (parts[0] || 'Saturday, 28 Nov').trim();
+      const timeBot = (parts[1] || '13.55 WIB').trim();
+      drawFittedText(ctx, dateTop, rightColX + rightColW / 2, tableY + 46, rightColW - 30, '600 32px "Playfair Display", serif');
+      drawFittedText(ctx, timeBot, rightColX + rightColW / 2, tableY + 132, rightColW - 30, '800 44px "Playfair Display", serif');
+
+      // 7. 4 Slot Foto Vertikal
+      const photoMarginX = bx + 34;
+      const photoW = bw - 68;
+      const photoStartY = tableY + tableH + 34;
+      const photoGap = 28;
+      const photoH = 585;
+
+      for (let i = 0; i < 4; i++) {
+        const py = photoStartY + i * (photoH + photoGap);
+        drawImageCover(ctx, photos[i], photoMarginX, py, photoW, photoH, i + 1);
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(photoMarginX, py, photoW, photoH);
+      }
+
+      // 8. Banner Kutipan ("SAVE THE BEST MOMENT ★ SAVE THE BEST MOMENT")
+      const bannerY = photoStartY + 4 * (photoH + photoGap) + 12;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(bx, bannerY);
+      ctx.lineTo(bx + bw, bannerY);
+      ctx.moveTo(bx, bannerY + 66);
+      ctx.lineTo(bx + bw, bannerY + 66);
+      ctx.stroke();
+
+      const quoteLine = `${state.texts.subtitle} ★ ${state.texts.subtitle}`;
+      drawFittedText(ctx, quoteLine, w / 2, bannerY + 34, bw - 40, '700 24px "Playfair Display", serif');
+
+      // 9. Footer Brand Besar di Bawah
+      const footerY = bannerY + 185;
+      drawFittedText(
+        ctx,
+        state.texts.footer || 'MagangHub RSAB Harapan Kita Jakarta',
+        w / 2,
+        footerY,
+        bw - 50,
+        'italic 800 62px "Playfair Display", serif'
+      );
+    }
+
+    /**
+     * ============================================================================
+     * 2. STYLE: Y2K POP (Pink-Maroon, Bintang Chrome, Grid Retro Digital 2000s)
+     * ============================================================================
+     */
+    function drawY2KPopStrip(ctx, w, h, cfg, photos) {
+      // Latar bergradasi Y2K
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, cfg.outerBg);
+      bgGrad.addColorStop(0.5, cfg.cardBg);
+      bgGrad.addColorStop(1, cfg.accent);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid digital retro di latar
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 2;
+      for (let gx = 0; gx < w; gx += 60) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 60) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Kartu Utama Y2K dengan sudut membulat besar
+      const pad = 75;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+      ctx.fillStyle = cfg.cardBg;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cw, ch, 56);
+      ctx.fill();
+
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      // Header Camcorder / Digital Bar
+      ctx.fillStyle = cfg.accent;
+      ctx.beginPath();
+      ctx.roundRect(pad + 45, pad + 45, cw - 90, 62, 30);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 26px "Space Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('● REC  [Y2K-CAM // 2026]', pad + 78, pad + 84);
+      ctx.textAlign = 'right';
+      ctx.fillText('100% HD ★', pad + cw - 78, pad + 84);
+
+      // Judul Y2K Display dengan efek offset shadow
+      ctx.textAlign = 'center';
+      const titleY = pad + 195;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      drawFittedText(ctx, state.texts.title.toUpperCase(), w / 2 + 6, titleY + 6, cw - 120, '800 76px "Syne", sans-serif');
+      ctx.fillStyle = cfg.accent;
+      drawFittedText(ctx, state.texts.title.toUpperCase(), w / 2, titleY, cw - 120, '800 76px "Syne", sans-serif');
+
+      // Dekorasi Sparkle 4-point Stars
+      drawSparkleStar(ctx, pad + 95, titleY - 10, 34, cfg.accent);
+      drawSparkleStar(ctx, w - pad - 95, titleY + 12, 38, '#E5C158');
+
+      // 4 Slot Foto dengan bingkai glossy
+      const photoX = pad + 65;
+      const photoW = cw - 130;
+      const photoH = 610;
+      const photoGap = 34;
+      const startY = pad + 275;
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (photoH + photoGap);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(photoX, py, photoW, photoH, 28);
+        ctx.clip();
+        drawImageCover(ctx, photos[i], photoX, py, photoW, photoH, i + 1);
+        ctx.restore();
+
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(photoX, py, photoW, photoH, 28);
+        ctx.stroke();
+
+        // Stiker kecil di pojok tiap foto
+        drawSparkleStar(ctx, photoX + photoW - 24, py + 24, 24, '#FFFFFF');
+      }
+
+      // Footer Y2K Pill Badge
+      const footY = startY + 4 * (photoH + photoGap) + 25;
+      ctx.fillStyle = cfg.accent;
+      ctx.beginPath();
+      ctx.roundRect(pad + 65, footY, cw - 130, 145, 36);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      drawFittedText(ctx, state.texts.footer, w / 2, footY + 58, cw - 170, '800 36px "Syne", sans-serif');
+      ctx.fillStyle = '#E5C158';
+      drawFittedText(ctx, `★ ${state.texts.subtitle} • ${state.texts.dateText} ★`, w / 2, footY + 108, cw - 170, '700 24px "Space Mono", monospace');
+    }
+
+    /**
+     * ============================================================================
+     * 3. STYLE: KOREAN FOUR CUT (Life4Cuts — Clean, Simetris, Modern)
+     * ============================================================================
+     */
+    function drawKoreanFourCutStrip(ctx, w, h, cfg, photos) {
+      const margin = 70;
+      const cw = w - margin * 2;
+      const ch = h - margin * 2;
+
+      // Kartu bersih solid
+      ctx.fillStyle = cfg.cardBg;
+      ctx.fillRect(margin, margin, cw, ch);
+
+      // Header tipis minimalis
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.title.toUpperCase(), w / 2, margin + 95, cw - 120, '800 44px "Plus Jakarta Sans", sans-serif');
+
+      // 4 Foto Simetris Presisi
+      const photoX = margin + 68;
+      const photoW = cw - 136;
+      const photoH = 665;
+      const gap = 36;
+      const startY = margin + 155;
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (photoH + gap);
+        drawImageCover(ctx, photos[i], photoX, py, photoW, photoH, i + 1);
+      }
+
+      // Footer Clean Life4Cuts Style
+      const footerBaseY = startY + 4 * (photoH + gap) + 42;
+      ctx.fillStyle = cfg.accent;
+      drawFittedText(ctx, state.texts.footer, w / 2, footerBaseY + 18, cw - 120, '800 40px "Plus Jakarta Sans", sans-serif');
+
+      ctx.globalAlpha = 0.75;
+      drawFittedText(ctx, `${state.texts.dateText}  |  ${state.texts.subtitle}`, w / 2, footerBaseY + 68, cw - 120, '600 24px "Space Mono", monospace');
+      ctx.globalAlpha = 1;
+
+      // Barcode minimalis Life4Cuts di bagian paling bawah
+      drawMiniBarcode(ctx, w / 2 - 140, footerBaseY + 95, 280, 44, cfg.accent);
+    }
+
+    /**
+     * ============================================================================
+     * 4. STYLE: SCRAPBOOK DIARY (Kertas Grid, Washi Tape, Doodle & Tulisan Tangan)
+     * ============================================================================
+     */
+    function drawScrapbookDiaryStrip(ctx, w, h, cfg, photos) {
+      const pad = 75;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+
+      // Kertas diary bertekstur kotak-kotak halus
+      ctx.fillStyle = cfg.cardBg;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cw, ch, 24);
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cw, ch, 24);
+      ctx.clip();
+
+      ctx.strokeStyle = 'rgba(128, 0, 32, 0.08)';
+      ctx.lineWidth = 2;
+      for (let x = pad; x < pad + cw; x += 44) {
+        ctx.beginPath();
+        ctx.moveTo(x, pad);
+        ctx.lineTo(x, pad + ch);
+        ctx.stroke();
+      }
+      for (let y = pad; y < pad + ch; y += 44) {
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(pad + cw, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Judul Handwriting + Garis Bawah Coretan Tangan
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, `✎ ${state.texts.title} ♥`, w / 2, pad + 115, cw - 120, '700 88px "Caveat", cursive');
+
+      // Doodle hati & bintang di sekitar judul
+      drawDoodleHeart(ctx, pad + 110, pad + 95, 28, '#C81E4B');
+      drawDoodleHeart(ctx, w - pad - 110, pad + 105, 24, '#D4AF37');
+
+      // 4 Foto sedikit miring bergantian + Washi Tape di sudut
+      const photoW = cw - 190;
+      const photoH = 595;
+      const gap = 46;
+      const startY = pad + 205;
+      const angles = [-0.022, 0.02, -0.018, 0.024];
+
+      for (let i = 0; i < 4; i++) {
+        const cx = w / 2;
+        const cy = startY + i * (photoH + gap) + photoH / 2;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angles[i]);
+
+        // Frame polaroid putih di belakang foto
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(42, 4, 12, 0.22)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        ctx.fillRect(-photoW / 2 - 18, -photoH / 2 - 18, photoW + 36, photoH + 36);
+        ctx.shadowColor = 'transparent';
+
+        drawImageCover(ctx, photos[i], -photoW / 2, -photoH / 2, photoW, photoH, i + 1);
+
+        // Washi tape semi-transparan di atas tengah foto
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(128, 0, 32, 0.72)' : 'rgba(212, 175, 55, 0.75)';
+        ctx.fillRect(-95, -photoH / 2 - 36, 190, 44);
+
+        ctx.restore();
+      }
+
+      // Footer Diary
+      const footY = startY + 4 * (photoH + gap) + 45;
+      ctx.fillStyle = cfg.accent;
+      drawFittedText(ctx, state.texts.footer, w / 2, footY + 25, cw - 110, '700 58px "Caveat", cursive');
+      drawFittedText(ctx, `★ ${state.texts.subtitle} — ${state.texts.dateText}`, w / 2, footY + 82, cw - 110, '600 38px "Caveat", cursive');
+    }
+
+    /**
+     * ============================================================================
+     * 5. STYLE: EDITORIAL FILM (Majalah Fashion & Arsitektur Mewah)
+     * ============================================================================
+     */
+    function drawEditorialFilmStrip(ctx, w, h, cfg, photos) {
+      const margin = 65;
+      const cw = w - margin * 2;
+      const ch = h - margin * 2;
+
+      ctx.fillStyle = cfg.cardBg;
+      ctx.fillRect(margin, margin, cw, ch);
+
+      // Bingkai tipis editorial
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(margin + 36, margin + 36, cw - 72, ch - 72);
+
+      // Masthead Majalah
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'left';
+      ctx.font = '700 22px "Space Mono", monospace';
+      ctx.fillText('ISSUE NO. 01 // ARCHIVE', margin + 68, margin + 88);
+
+      ctx.textAlign = 'right';
+      ctx.fillText('JAKARTA, ID', margin + cw - 68, margin + 88);
+
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.title.toUpperCase(), w / 2, margin + 170, cw - 140, '800 84px "Playfair Display", serif');
+
+      // Garis pembatas elegan
+      ctx.beginPath();
+      ctx.moveTo(margin + 68, margin + 215);
+      ctx.lineTo(margin + cw - 68, margin + 215);
+      ctx.stroke();
+
+      // 4 Foto dengan proporsi ruang putih galeri
+      const photoX = margin + 95;
+      const photoW = cw - 190;
+      const photoH = 605;
+      const gap = 42;
+      const startY = margin + 255;
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (photoH + gap);
+        drawImageCover(ctx, photos[i], photoX, py, photoW, photoH, i + 1);
+
+        // Nomor indeks kuratorial kecil di samping foto
+        ctx.fillStyle = cfg.accent;
+        ctx.font = 'italic 600 22px "Playfair Display", serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Fig. 0${i + 1}`, photoX + photoW, py + photoH + 26);
+      }
+
+      // Footer Kuratorial Majalah
+      const footY = startY + 4 * (photoH + gap) + 55;
+      ctx.beginPath();
+      ctx.moveTo(margin + 68, footY - 15);
+      ctx.lineTo(margin + cw - 68, footY - 15);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.footer.toUpperCase(), w / 2, footY + 42, cw - 140, '700 34px "Playfair Display", serif');
+      drawFittedText(ctx, `${state.texts.subtitle} — ${state.texts.dateText}`, w / 2, footY + 92, cw - 140, 'italic 600 24px "Playfair Display", serif');
+    }
+
+    /**
+     * ============================================================================
+     * 6. STYLE: RETRO FILM (Rol Film 35mm Analog dengan Sprocket Holes)
+     * ============================================================================
+     */
+    function drawRetroFilmStrip(ctx, w, h, cfg, photos) {
+      const marginX = 80;
+      const marginY = 70;
+      const filmX = marginX;
+      const filmY = marginY;
+      const filmW = w - marginX * 2;
+      const filmH = h - marginY * 2;
+
+      // Seluloid film gelap
+      ctx.fillStyle = cfg.cardBg;
+      ctx.beginPath();
+      ctx.roundRect(filmX, filmY, filmW, filmH, 20);
+      ctx.fill();
+
+      // Lubang Sprocket 35mm di sisi kiri & kanan
+      ctx.fillStyle = cfg.outerBg;
+      const holeW = 34;
+      const holeH = 52;
+      const holeStep = 95;
+      for (let y = filmY + 60; y < filmY + filmH - 70; y += holeStep) {
+        // Kiri
+        ctx.beginPath();
+        ctx.roundRect(filmX + 26, y, holeW, holeH, 10);
+        ctx.fill();
+        // Kanan
+        ctx.beginPath();
+        ctx.roundRect(filmX + filmW - 26 - holeW, y, holeW, holeH, 10);
+        ctx.fill();
+      }
+
+      // Header Kode Emulsi Film
+      ctx.fillStyle = cfg.accent;
+      ctx.font = '700 26px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, `PORTRA 400 // ${state.texts.title.toUpperCase()}`, w / 2, filmY + 85, filmW - 200, '700 28px "Space Mono", monospace');
+
+      // 4 Frame Film + Nomor Frame & Timestamp Kamera Analog
+      const photoX = filmX + 105;
+      const photoW = filmW - 210;
+      const photoH = 625;
+      const gap = 64;
+      const startY = filmY + 145;
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (photoH + gap);
+
+        // Label nomor frame di atas setiap foto
+        ctx.fillStyle = cfg.accent;
+        ctx.font = '700 22px "Space Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`◀ ${i + 1}A`, photoX, py - 14);
+        ctx.textAlign = 'right';
+        ctx.fillText(`RSAB-HUB 35MM ▶`, photoX + photoW, py - 14);
+
+        drawImageCover(ctx, photos[i], photoX, py, photoW, photoH, i + 1);
+
+        // Timestamp oranye khas kamera analog di pojok kanan bawah foto
+        ctx.fillStyle = 'rgba(255, 140, 25, 0.92)';
+        ctx.font = '700 24px "Space Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`'26 11 28  0${i + 1}`, photoX + photoW - 22, py + photoH - 22);
+      }
+
+      // Footer Rol Film
+      const footY = startY + 4 * (photoH + gap) + 35;
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.footer.toUpperCase(), w / 2, footY + 25, filmW - 180, '700 32px "Space Mono", monospace');
+      drawFittedText(ctx, `${state.texts.subtitle} • ${state.texts.dateText}`, w / 2, footY + 72, filmW - 180, '400 22px "Space Mono", monospace');
+    }
+
+    /**
+     * ============================================================================
+     * 7. STYLE: ROCK GRUNGE COLLAGE (Terinspirasi Pinterest Ref #1: Merah-Hitam, Kaset, Gitar)
+     * ============================================================================
+     */
+    function drawRockGrungeStrip(ctx, w, h, cfg, photos) {
+      const pad = 65;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+
+      // Latar kartu merah/maroon grunge dengan tekstur titik halus
+      ctx.fillStyle = cfg.cardBg;
+      ctx.fillRect(pad, pad, cw, ch);
+
+      // Tekstur halftone grunge gelap di tepian
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      for (let y = pad; y < pad + ch; y += 22) {
+        for (let x = pad; x < pad + cw; x += 22) {
+          if ((x + y) % 44 === 0) {
+            ctx.beginPath();
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Potongan kertas sobek hitam di header & footer
+      drawTornPaperBand(ctx, pad, pad, cw, 220, cfg.accent, true);
+      drawTornPaperBand(ctx, pad, pad + ch - 250, cw, 250, cfg.accent, false);
+
+      // Piringan hitam (Vinyl) dekoratif di pojok kiri atas
+      drawVinylSticker(ctx, pad + 125, pad + 110, 74);
+
+      // Header Teks Zine Rock
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.title.toUpperCase(), w / 2 + 45, pad + 95, cw - 260, '800 58px "Syne", sans-serif');
+
+      // Label stamp miring "DEBUT DAY"
+      ctx.save();
+      ctx.translate(w - pad - 155, pad + 165);
+      ctx.rotate(-0.12);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(-115, -24, 230, 48);
+      ctx.fillStyle = cfg.accent;
+      ctx.font = '800 24px "Space Mono", monospace';
+      ctx.fillText('★ DEBUT DAY ★', 0, 8);
+      ctx.restore();
+
+      // 4 Foto dengan frame hitam-putih miring bergantian + stiker musik
+      const photoW = cw - 210;
+      const photoH = 575;
+      const gap = 52;
+      const startY = pad + 265;
+      const tilts = [-0.025, 0.022, -0.02, 0.025];
+
+      for (let i = 0; i < 4; i++) {
+        const cx = w / 2;
+        const cy = startY + i * (photoH + gap) + photoH / 2;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tilts[i]);
+
+        // Frame putih & border hitam tebal ala zine
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(-photoW / 2 - 22, -photoH / 2 - 22, photoW + 44, photoH + 44);
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(-photoW / 2 - 22, -photoH / 2 - 22, photoW + 44, photoH + 44);
+
+        drawImageCover(ctx, photos[i], -photoW / 2, -photoH / 2, photoW, photoH, i + 1);
+        ctx.restore();
+      }
+
+      // Stiker Kaset Retro, Petir, dan Not Balok di sela-sela foto
+      drawCassetteSticker(ctx, w - pad - 135, startY + 560, 0.16);
+      drawCassetteSticker(ctx, pad + 135, startY + 1780, -0.18);
+      drawLightningBolt(ctx, pad + 85, startY + 620, 46, '#FFFFFF');
+      drawLightningBolt(ctx, w - pad - 85, startY + 1230, 46, cfg.accent);
+      drawMusicNoteSticker(ctx, w - pad - 95, startY + 110, '#FFFFFF');
+      drawMusicNoteSticker(ctx, pad + 90, startY + 1210, '#FFFFFF');
+
+      // Siluet Gitar Putih di pojok kiri bawah & Kotak "PARENTAL ADVISORY / BEST MOMENT"
+      drawGuitarSticker(ctx, pad + 150, pad + ch - 135, -0.35);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'right';
+      drawFittedText(ctx, state.texts.footer.toUpperCase(), w - pad - 55, pad + ch - 125, cw - 330, '800 36px "Syne", sans-serif');
+      ctx.fillStyle = '#FFD6E0';
+      drawFittedText(ctx, `${state.texts.subtitle} // ${state.texts.dateText}`, w - pad - 55, pad + ch - 72, cw - 330, '700 22px "Space Mono", monospace');
+    }
+
+    /**
+     * ============================================================================
+     * 8. STYLE: COMIC POP ZINE (Terinspirasi Pinterest Ref #2: Panel Komik & Halftone)
+     * ============================================================================
+     */
+    function drawComicPopZineStrip(ctx, w, h, cfg, photos) {
+      const pad = 65;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+
+      // Kertas komik putih bersih dengan border tinta hitam tebal
+      ctx.fillStyle = cfg.cardBg;
+      ctx.fillRect(pad, pad, cw, ch);
+
+      // Latar halftone dots halus di bagian atas & bawah
+      ctx.fillStyle = 'rgba(128, 0, 32, 0.12)';
+      for (let y = pad + 15; y < pad + ch - 15; y += 26) {
+        for (let x = pad + 15; x < pad + cw - 15; x += 26) {
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 12;
+      ctx.strokeRect(pad, pad, cw, ch);
+
+      // Header Banner Komik
+      ctx.fillStyle = '#FFE15D';
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.roundRect(pad + 45, pad + 38, cw - 90, 118, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, `${state.texts.title.toUpperCase()}!!`, w / 2, pad + 112, cw - 140, '400 76px "Bangers", "Syne", sans-serif');
+
+      // 4 Panel Komik Asimetris Dinamis
+      const panelX = pad + 55;
+      const panelW = cw - 110;
+      const panelH = 620;
+      const gap = 38;
+      const startY = pad + 195;
+
+      const bubbleTexts = ['YAY!!', 'SO CUTE ♥', 'BESTIES!', 'SNAP!!'];
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (panelH + gap);
+
+        // Bayangan solid hitam khas komik
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(panelX + 14, py + 14, panelW, panelH);
+
+        // Foto di dalam panel komik
+        drawImageCover(ctx, photos[i], panelX, py, panelW, panelH, i + 1);
+
+        // Garis panel tinta hitam tebal
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 9;
+        ctx.strokeRect(panelX, py, panelW, panelH);
+
+        // Balon kata komik (Speech Bubble) di sudut bergantian
+        const bx = i % 2 === 0 ? panelX + panelW - 140 : panelX + 140;
+        const by = py + 52;
+        drawComicSpeechBubble(ctx, bx, by, bubbleTexts[i], i % 2 === 0 ? '#FFE15D' : '#FF8FB1', cfg.accent);
+      }
+
+      // Stiker Bintang Ledakan (Starburst) di sela panel
+      drawStarburstBadge(ctx, pad + 95, startY + panelH + 18, 56, '#800020', '#FFFFFF', '100%');
+      drawStarburstBadge(ctx, w - pad - 95, startY + 2 * (panelH + gap) - 18, 56, '#FFE15D', cfg.accent, 'WOW!');
+
+      // Footer Komik Strip
+      const footY = startY + 4 * (panelH + gap) + 25;
+      ctx.fillStyle = '#800020';
+      ctx.fillRect(pad + 45, footY, cw - 90, 145);
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(pad + 45, footY, cw - 90, 145);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.footer.toUpperCase(), w / 2, footY + 62, cw - 140, '400 48px "Bangers", sans-serif');
+      ctx.fillStyle = '#FFE15D';
+      drawFittedText(ctx, `★ ${state.texts.subtitle} • ${state.texts.dateText} ★`, w / 2, footY + 114, cw - 140, '700 23px "Space Mono", monospace');
+    }
+
+    /**
+     * ============================================================================
+     * 9. STYLE: GINGHAM PICNIC (Terinspirasi Pinterest Ref #3: Kotak-Kotak Merah & Pita)
+     * ============================================================================
+     */
+    function drawGinghamPicnicStrip(ctx, w, h, cfg, photos) {
+      const pad = 65;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+
+      // Pola Gingham Checkered (Kotak-kotak merah/maroon & putih lembut)
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cw, ch, 32);
+      ctx.clip();
+
+      ctx.fillStyle = '#FFF7F9';
+      ctx.fillRect(pad, pad, cw, ch);
+
+      const cell = 64;
+      for (let y = pad; y < pad + ch; y += cell) {
+        for (let x = pad; x < pad + cw; x += cell) {
+          const row = Math.floor((y - pad) / cell);
+          const col = Math.floor((x - pad) / cell);
+          if (row % 2 === 0 && col % 2 === 0) {
+            ctx.fillStyle = cfg.cardBg; // Kotak pekat
+            ctx.fillRect(x, y, cell, cell);
+          } else if ((row % 2 === 0) !== (col % 2 === 0)) {
+            ctx.fillStyle = cfg.cardBg;
+            ctx.globalAlpha = 0.45; // Kotak transparan silang khas kain gingham
+            ctx.fillRect(x, y, cell, cell);
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+      ctx.restore();
+
+      // Bingkai pita putih berenda di tepi kartu gingham
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.roundRect(pad + 14, pad + 14, cw - 28, ch - 28, 26);
+      ctx.stroke();
+
+      // Label Judul ala Sticker Label Kertas Putih di Atas
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(42, 4, 12, 0.25)';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.roundRect(pad + 110, pad + 55, cw - 220, 125, 24);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.title, w / 2, pad + 125, cw - 260, '700 66px "Fredoka", "Plus Jakarta Sans", sans-serif');
+
+      // 4 Foto Polaroid sedikit miring + Stiker Pita Satin Merah
+      const photoW = cw - 220;
+      const photoH = 585;
+      const gap = 46;
+      const startY = pad + 235;
+      const angles = [-0.026, 0.024, -0.022, 0.026];
+
+      for (let i = 0; i < 4; i++) {
+        const cx = w / 2;
+        const cy = startY + i * (photoH + gap) + photoH / 2;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angles[i]);
+
+        // Frame Polaroid Putih
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(42, 4, 12, 0.28)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 10;
+        ctx.fillRect(-photoW / 2 - 20, -photoH / 2 - 20, photoW + 40, photoH + 40);
+        ctx.shadowColor = 'transparent';
+
+        drawImageCover(ctx, photos[i], -photoW / 2, -photoH / 2, photoW, photoH, i + 1);
+        ctx.restore();
+
+        // Stiker Pita Satin di sudut bergantian (mengikuti warna aksen yang dipilih)
+        const bowX = i % 2 === 0 ? cx - photoW / 2 + 15 : cx + photoW / 2 - 15;
+        const bowY = cy - photoH / 2 - 10;
+        drawCoquetteBow(ctx, bowX, bowY, 36, cfg.accent);
+      }
+
+      // Stiker Bunga Hibiscus / Daisy manis di pojok bawah
+      drawDaisyFlower(ctx, pad + 115, pad + ch - 135, 48, '#FFFFFF', '#E5C158');
+      drawDaisyFlower(ctx, w - pad - 115, pad + 115, 42, '#FFFFFF', '#E5C158');
+
+      // Footer Tag Putih
+      const footY = startY + 4 * (photoH + gap) + 35;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(pad + 90, footY, cw - 180, 145, 28);
+      ctx.fill();
+
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.footer, w / 2, footY + 60, cw - 220, '700 38px "Fredoka", sans-serif');
+      drawFittedText(ctx, `✿ ${state.texts.subtitle} • ${state.texts.dateText} ✿`, w / 2, footY + 110, cw - 220, '600 23px "Plus Jakarta Sans", sans-serif');
+    }
+
+    /**
+     * ============================================================================
+     * 10. STYLE: COQUETTE RIBBON (Blush & Maroon, Renda Scalloped, Pita & Mutiara)
+     * ============================================================================
+     */
+    function drawCoquetteRibbonStrip(ctx, w, h, cfg, photos) {
+      const pad = 75;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+
+      // Kartu Soft Blush / Ivory
+      ctx.fillStyle = cfg.cardBg;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cw, ch, 48);
+      ctx.fill();
+
+      // Bingkai Renda (Scalloped Lace Border) di dalam kartu
+      const laceInset = 38;
+      const lx = pad + laceInset;
+      const ly = pad + laceInset;
+      const lw = cw - laceInset * 2;
+      const lh = ch - laceInset * 2;
+
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, lw, lh, 36);
+      ctx.stroke();
+
+      // Titik-titik mutiara sepanjang bingkai
+      ctx.fillStyle = cfg.accent;
+      for (let x = lx + 40; x <= lx + lw - 40; x += 36) {
+        ctx.beginPath();
+        ctx.arc(x, ly + 16, 4.5, 0, Math.PI * 2);
+        ctx.arc(x, ly + lh - 16, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Pita Coquette Besar di Puncak Header
+      drawCoquetteBow(ctx, w / 2, ly + 68, 52, cfg.accent);
+
+      // Judul Kaligrafi Romantis
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.title, w / 2, ly + 175, lw - 80, 'italic 700 96px "Great Vibes", "Playfair Display", serif');
+
+      // 4 Foto dengan sudut membulat lembut & pita kecil di sudut atas
+      const photoX = lx + 56;
+      const photoW = lw - 112;
+      const photoH = 595;
+      const gap = 38;
+      const startY = ly + 245;
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (photoH + gap);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(photoX, py, photoW, photoH, 32);
+        ctx.clip();
+        drawImageCover(ctx, photos[i], photoX, py, photoW, photoH, i + 1);
+        ctx.restore();
+
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(photoX, py, photoW, photoH, 32);
+        ctx.stroke();
+
+        // Pita coquette kecil di sudut kiri & kanan atas foto
+        drawCoquetteBow(ctx, photoX + 26, py + 12, 24, cfg.accent);
+        drawCoquetteBow(ctx, photoX + photoW - 26, py + 12, 24, cfg.accent);
+      }
+
+      // Footer Coquette
+      const footY = startY + 4 * (photoH + gap) + 45;
+      ctx.fillStyle = cfg.accent;
+      drawFittedText(ctx, `୨ৎ  ${state.texts.footer}  ୨ৎ`, w / 2, footY + 32, lw - 60, '700 36px "Playfair Display", serif');
+      drawFittedText(ctx, `${state.texts.subtitle}  •  ${state.texts.dateText}`, w / 2, footY + 86, lw - 60, 'italic 600 25px "Playfair Display", serif');
+    }
+
+    /**
+     * ============================================================================
+     * 11. STYLE: KAWAII GAMEBOY / PIXEL (Konsol Retro, Nyawa Hati HP & Tombol Arcade)
+     * ============================================================================
+     */
+    function drawRetroGameboyStrip(ctx, w, h, cfg, photos) {
+      const pad = 70;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+
+      // Bodi Konsol Handheld Pastel-Maroon
+      ctx.fillStyle = cfg.cardBg;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cw, ch, [40, 40, 140, 40]);
+      ctx.fill();
+
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
+      // Layar Bezel Gelap
+      const screenX = pad + 48;
+      const screenY = pad + 52;
+      const screenW = cw - 96;
+      const screenH = ch - 370;
+
+      ctx.fillStyle = '#2A040C';
+      ctx.beginPath();
+      ctx.roundRect(screenX, screenY, screenW, screenH, [24, 24, 72, 24]);
+      ctx.fill();
+
+      // Status Bar Pixel di Atas Layar (3 Pixel Hearts + HP 100%)
+      for (let hIdx = 0; hIdx < 3; hIdx++) {
+        drawPixelHeart(ctx, screenX + 46 + hIdx * 48, screenY + 36, 6, '#FF4D8D');
+      }
+
+      ctx.fillStyle = '#FFD6E7';
+      ctx.font = '400 22px "Press Start 2P", "Space Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('STAGE 04 // MAX', screenX + screenW - 36, screenY + 62);
+
+      // Judul Pixel Arcade
+      ctx.fillStyle = '#E5C158';
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.title.toUpperCase(), w / 2, screenY + 135, screenW - 60, '400 36px "Press Start 2P", "Space Mono", monospace');
+
+      // 4 Layar Foto Piksel
+      const photoX = screenX + 42;
+      const photoW = screenW - 84;
+      const photoH = 580;
+      const gap = 32;
+      const startY = screenY + 175;
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (photoH + gap);
+        drawImageCover(ctx, photos[i], photoX, py, photoW, photoH, i + 1);
+        ctx.strokeStyle = '#FF8FB1';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(photoX, py, photoW, photoH);
+      }
+
+      // Kontrol D-Pad & Tombol A/B di Bawah Layar Konsol
+      const ctrlY = screenY + screenH + 145;
+      // D-Pad Kiri
+      ctx.fillStyle = cfg.accent;
+      ctx.fillRect(pad + 135, ctrlY - 55, 38, 110);
+      ctx.fillRect(pad + 99, ctrlY - 19, 110, 38);
+
+      // Tombol A & B Kanan
+      ctx.fillStyle = '#C81E4B';
+      ctx.beginPath();
+      ctx.arc(w - pad - 190, ctrlY + 18, 32, 0, Math.PI * 2);
+      ctx.arc(w - pad - 115, ctrlY - 22, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 22px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('B', w - pad - 190, ctrlY + 25);
+      ctx.fillText('A', w - pad - 115, ctrlY - 15);
+
+      // Branding Konsol di Tengah Bawah
+      ctx.fillStyle = cfg.accent;
+      drawFittedText(ctx, state.texts.footer.toUpperCase(), w / 2, ctrlY + 105, cw - 120, '800 30px "Space Mono", monospace');
+      drawFittedText(ctx, `${state.texts.subtitle} • ${state.texts.dateText}`, w / 2, ctrlY + 145, cw - 120, '600 21px "Space Mono", monospace');
+    }
+
+    /**
+     * ============================================================================
+     * 12. STYLE: GROOVY 70S CHECKER (Papan Catur Retro, Bunga Daisy & Smiley)
+     * ============================================================================
+     */
+    function drawGroovyCheckerStrip(ctx, w, h, cfg, photos) {
+      const pad = 65;
+      const cw = w - pad * 2;
+      const ch = h - pad * 2;
+
+      // Bingkai Papan Catur Retro (Checkerboard Border)
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cw, ch, 40);
+      ctx.clip();
+
+      const sq = 55;
+      for (let y = pad; y < pad + ch; y += sq) {
+        for (let x = pad; x < pad + cw; x += sq) {
+          const isEven = (Math.floor((x - pad) / sq) + Math.floor((y - pad) / sq)) % 2 === 0;
+          ctx.fillStyle = isEven ? cfg.accent : cfg.cardBg;
+          ctx.fillRect(x, y, sq, sq);
+        }
+      }
+      ctx.restore();
+
+      // Panel Tengah Cream/Blush dengan sudut membulat besar
+      const innerPad = 56;
+      const ix = pad + innerPad;
+      const iy = pad + innerPad;
+      const iw = cw - innerPad * 2;
+      const ih = ch - innerPad * 2;
+
+      ctx.fillStyle = cfg.cardBg;
+      ctx.beginPath();
+      ctx.roundRect(ix, iy, iw, ih, 36);
+      ctx.fill();
+
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 7;
+      ctx.stroke();
+
+      // Judul Groovy Bubble Font
+      ctx.fillStyle = cfg.accent;
+      ctx.textAlign = 'center';
+      drawFittedText(ctx, state.texts.title, w / 2, iy + 115, iw - 90, '700 78px "Fredoka", "Syne", sans-serif');
+
+      // 4 Foto dengan sudut membulat & stiker bunga daisy / smiley
+      const photoX = ix + 52;
+      const photoW = iw - 104;
+      const photoH = 605;
+      const gap = 36;
+      const startY = iy + 185;
+
+      for (let i = 0; i < 4; i++) {
+        const py = startY + i * (photoH + gap);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(photoX, py, photoW, photoH, 36);
+        ctx.clip();
+        drawImageCover(ctx, photos[i], photoX, py, photoW, photoH, i + 1);
+        ctx.restore();
+
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(photoX, py, photoW, photoH, 36);
+        ctx.stroke();
+      }
+
+      // Stiker Bunga Daisy & Smiley Retro di sela-sela foto
+      drawDaisyFlower(ctx, photoX + 18, startY + 18, 42, '#FF8FB1', '#FFE15D');
+      drawSmileySticker(ctx, photoX + photoW - 18, startY + photoH + 18, 40, '#FFE15D', cfg.accent);
+      drawDaisyFlower(ctx, photoX + 18, startY + 2 * (photoH + gap) + photoH - 18, 42, '#FFFFFF', '#E5C158');
+      drawSmileySticker(ctx, photoX + photoW - 18, startY + 3 * (photoH + gap) + 18, 40, '#FF8FB1', cfg.accent);
+
+      // Footer Groovy
+      const footY = startY + 4 * (photoH + gap) + 42;
+      ctx.fillStyle = cfg.accent;
+      drawFittedText(ctx, state.texts.footer, w / 2, footY + 30, iw - 80, '700 38px "Fredoka", sans-serif');
+      drawFittedText(ctx, `✿ ${state.texts.subtitle} • ${state.texts.dateText} ✿`, w / 2, footY + 82, iw - 80, '600 24px "Plus Jakarta Sans", sans-serif');
+    }
+
+    /**
+     * ============================================================================
+     * HELPER BENTUK VEKTOR & STIKER LUCU (BINTANG, PITA, KASET, KOMIK, BUNGA)
+     * ============================================================================
+     */
+    function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+      let rot = (Math.PI / 2) * 3;
+      let x = cx;
+      let y = cy;
+      const step = Math.PI / spikes;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerRadius);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerRadius;
+        y = cy + Math.sin(rot) * outerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+
+        x = cx + Math.cos(rot) * innerRadius;
+        y = cy + Math.sin(rot) * innerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerRadius);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawSparkleStar(ctx, cx, cy, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - size);
+      ctx.quadraticCurveTo(cx, cy, cx + size, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy + size);
+      ctx.quadraticCurveTo(cx, cy, cx - size, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy - size);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDoodleHeart(ctx, cx, cy, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + size * 0.35);
+      ctx.bezierCurveTo(cx - size, cy - size * 0.5, cx - size * 0.4, cy - size * 1.1, cx, cy - size * 0.35);
+      ctx.bezierCurveTo(cx + size * 0.4, cy - size * 1.1, cx + size, cy - size * 0.5, cx, cy + size * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMiniBarcode(ctx, x, y, w, h, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      const bars = [4, 2, 6, 2, 3, 5, 2, 4, 6, 2, 3, 2, 5, 3, 2, 6, 2, 4, 3, 5];
+      let cx = x;
+      const step = w / 95;
+      bars.forEach((b, i) => {
+        if (i % 2 === 0) {
+          ctx.fillRect(cx, y, b * step, h);
+        }
+        cx += (b + 1.5) * step;
+      });
+      ctx.restore();
+    }
+
+    function drawTornPaperBand(ctx, x, y, w, h, color, isTop) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      if (isTop) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h);
+        for (let px = x + w; px >= x; px -= 35) {
+          const jag = ((px / 35) % 2 === 0 ? -12 : 12);
+          ctx.lineTo(px, y + h + jag);
+        }
+      } else {
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + w, y);
+        for (let px = x + w; px >= x; px -= 35) {
+          const jag = ((px / 35) % 2 === 0 ? -12 : 12);
+          ctx.lineTo(px, y + jag);
+        }
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVinylSticker(ctx, cx, cy, r) {
+      ctx.save();
+      ctx.fillStyle = '#111111';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#E11D48';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCassetteSticker(ctx, cx, cy, angle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      // Outline stiker putih
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(-86, -56, 172, 112, 16);
+      ctx.fill();
+
+      ctx.fillStyle = '#18181B';
+      ctx.beginPath();
+      ctx.roundRect(-78, -48, 156, 96, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#FCA5A5';
+      ctx.fillRect(-64, -36, 128, 34);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(-32, 12, 15, 0, Math.PI * 2);
+      ctx.arc(32, 12, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGuitarSticker(ctx, cx, cy, angle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#FFFFFF';
+      // Bodi gitar
+      ctx.beginPath();
+      ctx.arc(0, 26, 46, 0, Math.PI * 2);
+      ctx.arc(0, -22, 34, 0, Math.PI * 2);
+      ctx.fill();
+      // Neck gitar
+      ctx.fillRect(-9, -115, 18, 95);
+      // Soundhole merah
+      ctx.fillStyle = '#A61C34';
+      ctx.beginPath();
+      ctx.arc(0, 14, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLightningBolt(ctx, cx, cy, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx + size * 0.15, cy - size);
+      ctx.lineTo(cx - size * 0.45, cy + size * 0.1);
+      ctx.lineTo(cx - size * 0.05, cy + size * 0.1);
+      ctx.lineTo(cx - size * 0.2, cy + size);
+      ctx.lineTo(cx + size * 0.45, cy - size * 0.1);
+      ctx.lineTo(cx + size * 0.05, cy - size * 0.1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMusicNoteSticker(ctx, cx, cy, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(cx - 12, cy + 16, 13, 9, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(cx + 16, cy + 10, 13, 9, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(cx - 3, cy - 26, 6, 42);
+      ctx.fillRect(cx + 25, cy - 32, 6, 42);
+      ctx.fillRect(cx - 3, cy - 32, 34, 10);
+      ctx.restore();
+    }
+
+    function drawComicSpeechBubble(ctx, cx, cy, text, bgColor, strokeColor) {
+      ctx.save();
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 5;
+
+      ctx.beginPath();
+      ctx.roundRect(cx - 95, cy - 30, 190, 56, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = strokeColor;
+      ctx.font = '400 32px "Bangers", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy);
+      ctx.restore();
+    }
+
+    function drawStarburstBadge(ctx, cx, cy, r, bgColor, textColor, label) {
+      ctx.save();
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = '#18181B';
+      ctx.lineWidth = 4;
+      const points = 14;
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.68;
+        const a = (i * Math.PI) / points;
+        const x = cx + Math.cos(a) * rad;
+        const y = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = '400 26px "Bangers", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, cy + 2);
+      ctx.restore();
+    }
+
+    function drawCoquetteBow(ctx, cx, cy, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+
+      // Ekor pita bawah
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - size * 0.75, cy + size * 1.15);
+      ctx.lineTo(cx - size * 0.35, cy + size * 1.05);
+      ctx.lineTo(cx, cy + size * 0.2);
+      ctx.lineTo(cx + size * 0.35, cy + size * 1.05);
+      ctx.lineTo(cx + size * 0.75, cy + size * 1.15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sayap pita kiri & kanan
+      ctx.beginPath();
+      ctx.ellipse(cx - size * 0.58, cy - size * 0.12, size * 0.56, size * 0.34, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(cx + size * 0.58, cy - size * 0.12, size * 0.56, size * 0.34, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Simpul tengah
+      ctx.beginPath();
+      ctx.arc(cx, cy - size * 0.08, size * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDaisyFlower(ctx, cx, cy, size, petalColor, centerColor) {
+      ctx.save();
+      ctx.fillStyle = petalColor;
+      for (let i = 0; i < 8; i++) {
+        const angle = (i * Math.PI) / 4;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.ellipse(0, -size * 0.55, size * 0.26, size * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = centerColor;
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSmileySticker(ctx, cx, cy, r, bgColor, inkColor) {
+      ctx.save();
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = inkColor;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = inkColor;
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.32, cy - r * 0.2, 4, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + r * 0.32, cy - r * 0.2, 4, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy + r * 0.05, r * 0.52, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPixelHeart(ctx, x, y, px, color) {
+      const map = [
+        [0, 1, 1, 0, 1, 1, 0],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [0, 1, 1, 1, 1, 1, 0],
+        [0, 0, 1, 1, 1, 0, 0],
+        [0, 0, 0, 1, 0, 0, 0],
+      ];
+      ctx.save();
+      ctx.fillStyle = color;
+      map.forEach((row, rIdx) => {
+        row.forEach((val, cIdx) => {
+          if (val) ctx.fillRect(x + cIdx * px, y + rIdx * px, px, px);
+        });
+      });
+      ctx.restore();
+    }
+  </script>
+</body>
+</html>
